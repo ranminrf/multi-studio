@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-  <title>Multi-Studio v9.3 — Госдума и выплаты РФ</title>
+  <title>Multi-Studio v9.4 — Госдума и выплаты РФ</title>
   <style>
     :root {
       --bg: #0f1117;
@@ -147,7 +147,7 @@
       text-align: center;
       margin-bottom: 10px;
     }
-    canvas { max-width: 100%; height: auto; border-radius: 8px; }
+    canvas, .preview-img { max-width: 100%; height: auto; border-radius: 8px; display: block; margin: 0 auto; }
     #toast {
       position: fixed;
       bottom: 20px;
@@ -186,8 +186,8 @@
 <body>
 
 <header>
-  <h1>Multi-Studio <span class="badge">v9.3</span></h1>
-  <span id="jsStatus" class="status-pill">JS: Ожидание</span>
+  <h1>Multi-Studio <span class="badge">v9.4</span></h1>
+  <span id="jsStatus" class="status-pill">JS: Старт</span>
 </header>
 
 <div class="container">
@@ -212,7 +212,7 @@
     <div class="card">
       <div class="card-title">Федеральная лента: Госдума и законы РФ</div>
       <label class="field-lbl" for="newsCategory">Раздел:</label>
-      <select id="newsCategory">
+      <select id="newsCategory" onchange="msLoadFallback()">
         <option value="all">Все новости Госдумы и законов РФ</option>
         <option value="duma">Госдума РФ: принятые законы</option>
         <option value="pensions">Пенсии и Соцфонд по всей России</option>
@@ -220,8 +220,8 @@
         <option value="gkh">ЖКХ, налоги и финансы</option>
       </select>
       <div class="btn-row">
-        <button type="button" class="btn" id="btnFetchNews">Загрузить (RSS)</button>
-        <button type="button" class="btn btn-secondary" id="btnLoadFallback">База РФ</button>
+        <button type="button" class="btn" onclick="msFetchRss()">Загрузить (RSS)</button>
+        <button type="button" class="btn btn-secondary" onclick="msLoadFallback()">База РФ</button>
       </div>
       <div id="newsStatus" style="font-size:12px;color:var(--muted);margin-bottom:10px;"></div>
       <div id="newsList"></div>
@@ -234,23 +234,23 @@
       <div class="card-title">Редактор и Рерайт</div>
       <label class="field-lbl">Площадка:</label>
       <div class="platform-pills" id="platformPills">
-        <div class="pill active" data-platform="dzen">Яндекс.Дзен</div>
-        <div class="pill" data-platform="pikabu">Пикабу</div>
-        <div class="pill" data-platform="mail">Mail.ru</div>
+        <div class="pill active" data-platform="dzen" onclick="msSetPlatform('dzen', this)">Яндекс.Дзен</div>
+        <div class="pill" data-platform="pikabu" onclick="msSetPlatform('pikabu', this)">Пикабу</div>
+        <div class="pill" data-platform="mail" onclick="msSetPlatform('mail', this)">Mail.ru</div>
       </div>
       <label class="field-lbl" for="articleTitle">Заголовок:</label>
       <input type="text" id="articleTitle" placeholder="Например: Госдума приняла закон о выплатах...">
       <label class="field-lbl" for="sourceText">Исходный текст:</label>
       <textarea id="sourceText" placeholder="Вставьте новость из ленты или свой текст..."></textarea>
       <div class="btn-row">
-        <button type="button" class="btn" id="btnSmartRewrite">Умный рерайт</button>
-        <button type="button" class="btn btn-secondary" id="btnLocalRewrite">Синонимайзер</button>
+        <button type="button" class="btn" onclick="msSmartRewrite()">Умный рерайт</button>
+        <button type="button" class="btn btn-secondary" onclick="msLocalRewrite()">Синонимайзер</button>
       </div>
       <label class="field-lbl" for="resultText">Готовый пост:</label>
       <textarea id="resultText" style="min-height:170px;" placeholder="Результат появится здесь..."></textarea>
       <div class="btn-row">
-        <button type="button" class="btn btn-success" id="btnCopyPost">Копировать</button>
-        <button type="button" class="btn btn-warning" id="btnSendToCover">В обложку</button>
+        <button type="button" class="btn btn-success" onclick="msCopyPost()">Копировать</button>
+        <button type="button" class="btn btn-warning" onclick="msSendToCover()">В обложку</button>
       </div>
     </div>
   </section>
@@ -260,7 +260,7 @@
     <div class="card">
       <div class="card-title">Обложки и Карточки</div>
       <label class="field-lbl" for="canvasFormat">Формат:</label>
-      <select id="canvasFormat">
+      <select id="canvasFormat" onchange="msRenderCover()">
         <option value="cover">Обложка статьи (1200x675)</option>
         <option value="card">Карточка-памятка (1080x1350)</option>
       </select>
@@ -273,15 +273,18 @@
 • Кому положена доплата автоматически
 • Как проверить начисления через Госуслуги</textarea>
       <label class="field-lbl" for="coverTheme">Цвет:</label>
-      <select id="coverTheme">
+      <select id="coverTheme" onchange="msRenderCover()">
         <option value="navy">Синий (Государственный)</option>
         <option value="emerald">Изумрудный (Выплаты)</option>
         <option value="crimson">Красный (Срочно)</option>
         <option value="dark">Графит (Аналитика)</option>
       </select>
-      <button type="button" class="btn" id="btnRenderCover" style="margin-bottom:10px;">Обновить картинку</button>
-      <div class="canvas-wrap"><canvas id="mainCanvas" width="1200" height="675"></canvas></div>
-      <button type="button" class="btn btn-success" id="btnDownloadCover">Скачать PNG</button>
+      <button type="button" class="btn" onclick="msRenderCover()" style="margin-bottom:10px;">Обновить картинку</button>
+      <div class="canvas-wrap">
+        <canvas id="mainCanvas" width="1200" height="675" style="display:none;"></canvas>
+        <img id="coverPreviewImg" class="preview-img" alt="Предпросмотр обложки">
+      </div>
+      <button type="button" class="btn btn-success" onclick="msDownloadCover()">Скачать PNG</button>
     </div>
   </section>
 
@@ -294,15 +297,18 @@
       <label class="field-lbl" for="avatarSub">Подпись:</label>
       <input type="text" id="avatarSub" value="ГОСДУМА • ВЫПЛАТЫ">
       <label class="field-lbl" for="avatarIcon">Символ:</label>
-      <select id="avatarIcon">
+      <select id="avatarIcon" onchange="msRenderAvatar()">
         <option value="РФ">РФ</option>
         <option value="§">§ Закон</option>
         <option value="₽">₽ Рубль</option>
         <option value="№1">№1 Право</option>
       </select>
-      <button type="button" class="btn" id="btnRenderAvatar" style="margin-bottom:10px;">Обновить аватар</button>
-      <div class="canvas-wrap"><canvas id="avatarCanvas" width="800" height="800" style="max-width:240px;"></canvas></div>
-      <button type="button" class="btn btn-success" id="btnDownloadAvatar">Скачать Аватар</button>
+      <button type="button" class="btn" onclick="msRenderAvatar()" style="margin-bottom:10px;">Обновить аватар</button>
+      <div class="canvas-wrap">
+        <canvas id="avatarCanvas" width="800" height="800" style="display:none;"></canvas>
+        <img id="avatarPreviewImg" class="preview-img" style="max-width:240px;" alt="Предпросмотр аватара">
+      </div>
+      <button type="button" class="btn btn-success" onclick="msDownloadAvatar()">Скачать Аватар</button>
     </div>
   </section>
 
@@ -326,15 +332,15 @@
       <input type="url" id="linkMail" placeholder="https://pulse.mail.ru/...">
       <label class="field-lbl" for="pikabuTags">Теги для Пикабу:</label>
       <input type="text" id="pikabuTags" value="Госдума, Законы, Выплаты, Пенсии, ЖКХ, Россия">
-      <button type="button" class="btn btn-success" id="btnSaveSettings">Сохранить</button>
+      <button type="button" class="btn btn-success" onclick="msSaveSettings()">Сохранить</button>
     </div>
   </section>
 </div>
 
 <div id="toast">Готово!</div>
 
-<!-- Block 1: Core UI & Tabs -->
 <script>
+// Core utilities
 var stBadge = document.getElementById("jsStatus");
 if (stBadge) {
   stBadge.textContent = "JS: Активен";
@@ -349,9 +355,9 @@ var defaultSettings = {
   tags: "Госдума, Законы, Выплаты, Пенсии, ЖКХ, Россия"
 };
 
-function getSettings() {
+function msGetSettings() {
   try {
-    var raw = window.localStorage.getItem("ms_v93_cfg");
+    var raw = window.localStorage.getItem("ms_v94_cfg");
     if (!raw) return defaultSettings;
     var p = JSON.parse(raw);
     return {
@@ -366,7 +372,7 @@ function getSettings() {
 }
 
 var toastTimer = null;
-function showToast(msg, isErr) {
+function msToast(msg, isErr) {
   var el = document.getElementById("toast");
   if (!el) return;
   el.textContent = msg;
@@ -376,45 +382,35 @@ function showToast(msg, isErr) {
   toastTimer = setTimeout(function() { el.className = ""; }, 2200);
 }
 
-function copyText(text) {
-  if (!text) { showToast("Пусто!", true); return; }
-  if (navigator.clipboard && navigator.clipboard.writeText) {
-    navigator.clipboard.writeText(text).then(function() {
-      showToast("Скопировано!");
-    }, function() {
-      fallbackCopy(text);
-    });
-  } else {
-    fallbackCopy(text);
-  }
-}
-
-function fallbackCopy(text) {
+function msCopyText(text) {
+  if (!text) { msToast("Пусто!", true); return; }
   var ta = document.createElement("textarea");
   ta.value = text;
   ta.style.position = "fixed";
-  ta.style.opacity = "0";
+  ta.style.left = "-9999px";
   document.body.appendChild(ta);
+  ta.focus();
   ta.select();
-  try {
-    document.execCommand("copy");
-    showToast("Скопировано!");
-  } catch (e) {
-    showToast("Ошибка копирования", true);
-  }
+  var ok = false;
+  try { ok = document.execCommand("copy"); } catch (e) {}
   document.body.removeChild(ta);
+  if (ok) {
+    msToast("Скопировано!");
+  } else if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(text).then(function() { msToast("Скопировано!"); }, function() { msToast("Выделите текст вручную", true); });
+  } else {
+    msToast("Выделите текст вручную", true);
+  }
 }
 
-function switchTab(name) {
+function msSwitchTab(name) {
   var radio = document.getElementById("r-" + name);
   if (radio) radio.checked = true;
-  if (name === "cover" && typeof renderCover === "function") renderCover();
-  if (name === "avatar" && typeof renderAvatar === "function") renderAvatar();
+  if (name === "cover") msRenderCover();
+  if (name === "avatar") msRenderAvatar();
 }
-</script>
 
-<!-- Block 2: News Feed -->
-<script>
+// News module
 var fallbackNews = [
   {
     cat: "duma",
@@ -444,64 +440,48 @@ var fallbackNews = [
 
 var currentNews = [];
 
-function renderNewsList(list) {
-  currentNews = list;
-  var box = document.getElementById("newsList");
-  box.innerHTML = "";
-  for (var i = 0; i < list.length; i++) {
-    var item = list[i];
-    var card = document.createElement("div");
-    card.className = "news-item";
-
-    var meta = document.createElement("div");
-    meta.className = "news-meta";
-    meta.textContent = item.source;
-
-    var title = document.createElement("div");
-    title.className = "news-title";
-    title.textContent = item.title;
-
-    var desc = document.createElement("div");
-    desc.className = "news-desc";
-    desc.textContent = item.desc;
-
-    var btn = document.createElement("button");
-    btn.type = "button";
-    btn.className = "btn btn-sm";
-    btn.textContent = "Взять в рерайт";
-    btn.setAttribute("data-i", String(i));
-    btn.addEventListener("click", function() {
-      var idx = parseInt(this.getAttribute("data-i"), 10);
-      var sel = currentNews[idx];
-      if (sel) {
-        document.getElementById("articleTitle").value = sel.title;
-        document.getElementById("sourceText").value = sel.title + "
+function msTakeNews(idx) {
+  var sel = currentNews[idx];
+  if (!sel) return;
+  document.getElementById("articleTitle").value = sel.title;
+  document.getElementById("sourceText").value = sel.title + "
 
 " + sel.desc;
-        switchTab("rewrite");
-        showToast("Перенесено в редактор!");
-      }
-    });
-
-    card.appendChild(meta);
-    card.appendChild(title);
-    card.appendChild(desc);
-    card.appendChild(btn);
-    box.appendChild(card);
-  }
+  msSwitchTab("rewrite");
+  msToast("Перенесено в редактор!");
 }
 
-function loadFallbackNews() {
+function msRenderNews(list) {
+  currentNews = list;
+  var box = document.getElementById("newsList");
+  if (!box) return;
+  var html = "";
+  for (var i = 0; i < list.length; i++) {
+    var it = list[i];
+    var safeSrc = String(it.source).replace(/</g, "&lt;");
+    var safeTitle = String(it.title).replace(/</g, "&lt;");
+    var safeDesc = String(it.desc).replace(/</g, "&lt;");
+    html += '<div class="news-item">' +
+      '<div class="news-meta">' + safeSrc + '</div>' +
+      '<div class="news-title">' + safeTitle + '</div>' +
+      '<div class="news-desc">' + safeDesc + '</div>' +
+      '<button type="button" class="btn btn-sm" onclick="msTakeNews(' + i + ')">Взять в рерайт</button>' +
+      '</div>';
+  }
+  box.innerHTML = html;
+}
+
+function msLoadFallback() {
   var cat = document.getElementById("newsCategory").value;
   var out = [];
   for (var i = 0; i < fallbackNews.length; i++) {
     if (cat === "all" || fallbackNews[i].cat === cat) out.push(fallbackNews[i]);
   }
   document.getElementById("newsStatus").textContent = "Показаны федеральные шаблоны (" + out.length + ")";
-  renderNewsList(out);
+  msRenderNews(out);
 }
 
-function fetchRssNews() {
+function msFetchRss() {
   var statusEl = document.getElementById("newsStatus");
   var cat = document.getElementById("newsCategory").value;
   statusEl.textContent = "Загрузка новостей Госдумы РФ...";
@@ -537,44 +517,33 @@ function fetchRssNews() {
             });
           }
           statusEl.textContent = "Загружено новостей: " + mapped.length;
-          renderNewsList(mapped);
-          showToast("Лента обновлена!");
+          msRenderNews(mapped);
+          msToast("Лента обновлена!");
           return;
         }
       } catch (e) {}
     }
     statusEl.textContent = "RSS-шлюз недоступен — показаны федеральные шаблоны.";
-    loadFallbackNews();
+    msLoadFallback();
   };
   xhr.onerror = xhr.ontimeout = function() {
     statusEl.textContent = "Нет ответа от RSS — загружена база РФ.";
-    loadFallbackNews();
+    msLoadFallback();
   };
   xhr.send();
 }
 
-document.getElementById("btnFetchNews").addEventListener("click", fetchRssNews);
-document.getElementById("btnLoadFallback").addEventListener("click", loadFallbackNews);
-document.getElementById("newsCategory").addEventListener("change", loadFallbackNews);
-loadFallbackNews();
-</script>
-
-<!-- Block 3: Rewrite & Editor -->
-<script>
-var pills = document.querySelectorAll(".pill");
-for (var p = 0; p < pills.length; p++) {
-  pills[p].addEventListener("click", function() {
-    currentPlatform = this.getAttribute("data-platform");
-    for (var k = 0; k < pills.length; k++) {
-      pills[k].classList.remove("active");
-    }
-    this.classList.add("active");
-    var cur = document.getElementById("resultText").value.trim();
-    if (cur) formatFinalPost(cur.split("
+// Rewrite module
+function msSetPlatform(plat, el) {
+  currentPlatform = plat;
+  var pills = document.querySelectorAll(".pill");
+  for (var k = 0; k < pills.length; k++) pills[k].classList.remove("active");
+  if (el) el.classList.add("active");
+  var cur = document.getElementById("resultText").value.trim();
+  if (cur) msFormatPost(cur.split("
 
 ---
 ")[0]);
-  });
 }
 
 var dict = [
@@ -588,15 +557,15 @@ var dict = [
   [/согласно закону/gi, "по действующим правилам"]
 ];
 
-function localSynonymize(text) {
+function msSynonymize(text) {
   var s = text;
   for (var i = 0; i < dict.length; i++) s = s.replace(dict[i][0], dict[i][1]);
   return s;
 }
 
-function formatFinalPost(body) {
+function msFormatPost(body) {
   var title = document.getElementById("articleTitle").value.trim();
-  var st = getSettings();
+  var st = msGetSettings();
   var out = title ? (title + "
 
 ") : "";
@@ -619,52 +588,50 @@ function formatFinalPost(body) {
   document.getElementById("resultText").value = out;
 }
 
-document.getElementById("btnLocalRewrite").addEventListener("click", function() {
+function msLocalRewrite() {
   var src = document.getElementById("sourceText").value.trim();
-  if (!src) { showToast("Вставьте текст!", true); return; }
-  formatFinalPost(localSynonymize(src));
-  showToast("Рерайт готов!");
-});
+  if (!src) { msToast("Вставьте текст!", true); return; }
+  msFormatPost(msSynonymize(src));
+  msToast("Рерайт готов!");
+}
 
-document.getElementById("btnSmartRewrite").addEventListener("click", function() {
+function msSmartRewrite() {
   var src = document.getElementById("sourceText").value.trim();
-  if (!src) { showToast("Вставьте текст!", true); return; }
-  showToast("Обработка...");
+  if (!src) { msToast("Вставьте текст!", true); return; }
+  msToast("Обработка...");
   var prompt = encodeURIComponent("Сделай понятный рерайт новости о законах Госдумы и выплатах РФ для блога (3 коротких абзаца): " + src.slice(0, 1000));
   var xhr = new XMLHttpRequest();
   xhr.open("GET", "https://text.pollinations.ai/" + prompt, true);
   xhr.timeout = 10000;
   xhr.onload = function() {
     if (xhr.status >= 200 && xhr.status < 300 && xhr.responseText && xhr.responseText.trim().length > 25) {
-      formatFinalPost(xhr.responseText.trim());
-      showToast("Онлайн-рерайт готов!");
+      msFormatPost(xhr.responseText.trim());
+      msToast("Онлайн-рерайт готов!");
     } else {
-      formatFinalPost(localSynonymize(src));
-      showToast("Применён синонимайзер");
+      msFormatPost(msSynonymize(src));
+      msToast("Применён синонимайзер");
     }
   };
   xhr.onerror = xhr.ontimeout = function() {
-    formatFinalPost(localSynonymize(src));
-    showToast("Применён синонимайзер");
+    msFormatPost(msSynonymize(src));
+    msToast("Применён синонимайзер");
   };
   xhr.send();
-});
+}
 
-document.getElementById("btnCopyPost").addEventListener("click", function() {
-  copyText(document.getElementById("resultText").value);
-});
+function msCopyPost() {
+  msCopyText(document.getElementById("resultText").value);
+}
 
-document.getElementById("btnSendToCover").addEventListener("click", function() {
+function msSendToCover() {
   var t = document.getElementById("articleTitle").value.trim();
   if (t) document.getElementById("coverHeadline").value = t;
-  switchTab("cover");
-  showToast("Передано в обложку!");
-});
-</script>
+  msSwitchTab("cover");
+  msToast("Передано в обложку!");
+}
 
-<!-- Block 4: Canvas Covers & Avatar -->
-<script>
-function wrapText(ctx, text, x, y, maxW, lh, maxL) {
+// Canvas Covers & Avatar (with direct <img> preview for Android)
+function msWrapText(ctx, text, x, y, maxW, lh, maxL) {
   var pars = text.split("
 ");
   var cy = y, count = 0;
@@ -698,8 +665,9 @@ var themes = {
   dark: { bg1: "#111827", bg2: "#1f2937", acc: "#60a5fa", bBg: "#3b82f6", bTxt: "#ffffff" }
 };
 
-function renderCover() {
+function msRenderCover() {
   var c = document.getElementById("mainCanvas");
+  var img = document.getElementById("coverPreviewImg");
   if (!c || !c.getContext) return;
   var ctx = c.getContext("2d");
   var fmt = document.getElementById("canvasFormat").value;
@@ -733,23 +701,26 @@ function renderCover() {
 
   ctx.fillStyle = "#ffffff";
   ctx.font = fmt === "cover" ? "bold 54px sans-serif" : "bold 62px sans-serif";
-  var ny = wrapText(ctx, head, 105, 200, w - 170, fmt === "cover" ? 68 : 78, fmt === "cover" ? 4 : 5);
+  var ny = msWrapText(ctx, head, 105, 200, w - 170, fmt === "cover" ? 68 : 78, fmt === "cover" ? 4 : 5);
 
   if (fmt === "card" && sub) {
     ctx.fillStyle = "rgba(255,255,255,0.1)";
     ctx.fillRect(105, ny + 25, w - 170, h - ny - 180);
     ctx.fillStyle = "#e2e8f0";
     ctx.font = "38px sans-serif";
-    wrapText(ctx, sub, 130, ny + 90, w - 220, 56, 10);
+    msWrapText(ctx, sub, 130, ny + 90, w - 220, 56, 10);
   }
 
   ctx.fillStyle = th.acc;
   ctx.font = "bold 26px sans-serif";
   ctx.fillText("ГОСДУМА • ЗАКОНЫ И ВЫПЛАТЫ РФ", 105, h - 65);
+
+  if (img) img.src = c.toDataURL("image/png");
 }
 
-function renderAvatar() {
+function msRenderAvatar() {
   var c = document.getElementById("avatarCanvas");
+  var img = document.getElementById("avatarPreviewImg");
   if (!c || !c.getContext) return;
   var ctx = c.getContext("2d");
   var title = document.getElementById("avatarTitle").value.trim() || "ЗАКОНЫ РФ";
@@ -783,50 +754,34 @@ function renderAvatar() {
   ctx.fillStyle = "#fbbf24";
   ctx.fillText(sub.toUpperCase(), 400, 565);
   ctx.textAlign = "left";
+
+  if (img) img.src = c.toDataURL("image/png");
 }
 
-function downloadCanvas(id, name) {
-  var c = document.getElementById(id);
-  try {
-    var a = document.createElement("a");
-    a.download = name;
-    a.href = c.toDataURL("image/png");
-    document.body.appendChild(a);
-    a.click();
-    document.body.removeChild(a);
-    showToast("PNG сохранён!");
-  } catch (e) {
-    showToast("Ошибка сохранения", true);
-  }
+function msDownloadDataUrl(dataUrl, name) {
+  var a = document.createElement("a");
+  a.download = name;
+  a.href = dataUrl;
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  msToast("PNG сохранён!");
 }
 
-document.getElementById("btnRenderCover").addEventListener("click", renderCover);
-document.getElementById("canvasFormat").addEventListener("change", renderCover);
-document.getElementById("coverTheme").addEventListener("change", renderCover);
-document.getElementById("btnDownloadCover").addEventListener("click", function() {
+function msDownloadCover() {
+  msRenderCover();
+  var c = document.getElementById("mainCanvas");
   var fmt = document.getElementById("canvasFormat").value;
-  downloadCanvas("mainCanvas", fmt === "cover" ? "cover-1200x675.png" : "card-1080x1350.png");
-});
-
-document.getElementById("btnRenderAvatar").addEventListener("click", renderAvatar);
-document.getElementById("btnDownloadAvatar").addEventListener("click", function() {
-  downloadCanvas("avatarCanvas", "avatar-800x800.png");
-});
-
-var radios = document.querySelectorAll(".tab-radio");
-for (var r = 0; r < radios.length; r++) {
-  radios[r].addEventListener("change", function() {
-    if (this.id === "r-cover") renderCover();
-    if (this.id === "r-avatar") renderAvatar();
-  });
+  msDownloadDataUrl(c.toDataURL("image/png"), fmt === "cover" ? "cover-1200x675.png" : "card-1080x1350.png");
 }
 
-renderCover();
-renderAvatar();
-</script>
+function msDownloadAvatar() {
+  msRenderAvatar();
+  var c = document.getElementById("avatarCanvas");
+  msDownloadDataUrl(c.toDataURL("image/png"), "avatar-800x800.png");
+}
 
-<!-- Block 5: Starter & Settings -->
-<script>
+// Starter & Settings
 var starterItems = [
   {
     title: "1. Описание канала",
@@ -855,43 +810,46 @@ var starterItems = [
   }
 ];
 
-var sWrap = document.getElementById("starterContainer");
-for (var s = 0; s < starterItems.length; s++) {
-  (function(item) {
-    var box = document.createElement("div");
-    box.className = "starter-box";
-    var h4 = document.createElement("h4");
-    h4.textContent = item.title;
-    var pre = document.createElement("pre");
-    pre.textContent = item.text;
-    var btn = document.createElement("button");
-    btn.type = "button";
-    btn.className = "btn btn-sm btn-secondary";
-    btn.textContent = "Копировать";
-    btn.addEventListener("click", function() { copyText(item.text); });
-    box.appendChild(h4);
-    box.appendChild(pre);
-    box.appendChild(btn);
-    sWrap.appendChild(box);
-  })(starterItems[s]);
+function msCopyStarter(idx) {
+  if (starterItems[idx]) msCopyText(starterItems[idx].text);
 }
 
-var cfg = getSettings();
-document.getElementById("linkDzen").value = cfg.dzen;
-document.getElementById("linkPikabu").value = cfg.pikabu;
-document.getElementById("linkMail").value = cfg.mail;
-document.getElementById("pikabuTags").value = cfg.tags;
+function msRenderStarter() {
+  var sWrap = document.getElementById("starterContainer");
+  if (!sWrap) return;
+  var html = "";
+  for (var i = 0; i < starterItems.length; i++) {
+    html += '<div class="starter-box">' +
+      '<h4>' + starterItems[i].title + '</h4>' +
+      '<pre>' + starterItems[i].text + '</pre>' +
+      '<button type="button" class="btn btn-sm btn-secondary" onclick="msCopyStarter(' + i + ')">Копировать</button>' +
+      '</div>';
+  }
+  sWrap.innerHTML = html;
+}
 
-document.getElementById("btnSaveSettings").addEventListener("click", function() {
+function msSaveSettings() {
   var obj = {
     dzen: document.getElementById("linkDzen").value.trim() || defaultSettings.dzen,
     pikabu: document.getElementById("linkPikabu").value.trim() || defaultSettings.pikabu,
     mail: document.getElementById("linkMail").value.trim() || defaultSettings.mail,
     tags: document.getElementById("pikabuTags").value.trim() || defaultSettings.tags
   };
-  try { window.localStorage.setItem("ms_v93_cfg", JSON.stringify(obj)); } catch (e) {}
-  showToast("Сохранено!");
-});
+  try { window.localStorage.setItem("ms_v94_cfg", JSON.stringify(obj)); } catch (e) {}
+  msToast("Сохранено!");
+}
+
+// Initial render
+var cfg = msGetSettings();
+document.getElementById("linkDzen").value = cfg.dzen;
+document.getElementById("linkPikabu").value = cfg.pikabu;
+document.getElementById("linkMail").value = cfg.mail;
+document.getElementById("pikabuTags").value = cfg.tags;
+
+msLoadFallback();
+msRenderCover();
+msRenderAvatar();
+msRenderStarter();
 </script>
 </body>
 </html>
