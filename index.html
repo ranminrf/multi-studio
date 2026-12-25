@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-  <title>Multi-Studio v9.4 — Госдума и выплаты РФ</title>
+  <title>Multi-Studio v9.5 — Госдума и выплаты РФ</title>
   <style>
     :root {
       --bg: #0f1117;
@@ -147,7 +147,7 @@
       text-align: center;
       margin-bottom: 10px;
     }
-    canvas, .preview-img { max-width: 100%; height: auto; border-radius: 8px; display: block; margin: 0 auto; }
+    .preview-img { max-width: 100%; height: auto; border-radius: 8px; display: block; margin: 0 auto; }
     #toast {
       position: fixed;
       bottom: 20px;
@@ -186,7 +186,7 @@
 <body>
 
 <header>
-  <h1>Multi-Studio <span class="badge">v9.4</span></h1>
+  <h1>Multi-Studio <span class="badge">v9.5</span></h1>
   <span id="jsStatus" class="status-pill">JS: Старт</span>
 </header>
 
@@ -340,7 +340,6 @@
 <div id="toast">Готово!</div>
 
 <script>
-// Core utilities
 var stBadge = document.getElementById("jsStatus");
 if (stBadge) {
   stBadge.textContent = "JS: Активен";
@@ -357,7 +356,7 @@ var defaultSettings = {
 
 function msGetSettings() {
   try {
-    var raw = window.localStorage.getItem("ms_v94_cfg");
+    var raw = window.localStorage.getItem("ms_v95_cfg");
     if (!raw) return defaultSettings;
     var p = JSON.parse(raw);
     return {
@@ -410,7 +409,6 @@ function msSwitchTab(name) {
   if (name === "avatar") msRenderAvatar();
 }
 
-// News module
 var fallbackNews = [
   {
     cat: "duma",
@@ -533,7 +531,6 @@ function msFetchRss() {
   xhr.send();
 }
 
-// Rewrite module
 function msSetPlatform(plat, el) {
   currentPlatform = plat;
   var pills = document.querySelectorAll(".pill");
@@ -630,7 +627,6 @@ function msSendToCover() {
   msToast("Передано в обложку!");
 }
 
-// Canvas Covers & Avatar (with direct <img> preview for Android)
 function msWrapText(ctx, text, x, y, maxW, lh, maxL) {
   var pars = text.split("
 ");
@@ -781,7 +777,6 @@ function msDownloadAvatar() {
   msDownloadDataUrl(c.toDataURL("image/png"), "avatar-800x800.png");
 }
 
-// Starter & Settings
 var starterItems = [
   {
     title: "1. Описание канала",
@@ -835,11 +830,10 @@ function msSaveSettings() {
     mail: document.getElementById("linkMail").value.trim() || defaultSettings.mail,
     tags: document.getElementById("pikabuTags").value.trim() || defaultSettings.tags
   };
-  try { window.localStorage.setItem("ms_v94_cfg", JSON.stringify(obj)); } catch (e) {}
+  try { window.localStorage.setItem("ms_v95_cfg", JSON.stringify(obj)); } catch (e) {}
   msToast("Сохранено!");
 }
 
-// Initial render
 var cfg = msGetSettings();
 document.getElementById("linkDzen").value = cfg.dzen;
 document.getElementById("linkPikabu").value = cfg.pikabu;
