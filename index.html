@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-  <title>Multi-Studio v9.2 — Госдума и выплаты РФ</title>
+  <title>Multi-Studio v9.3 — Госдума и выплаты РФ</title>
   <style>
     :root {
       --bg: #0f1117;
@@ -181,19 +181,16 @@
     .starter-box { background: #12141c; border: 1px solid var(--border); border-radius: 10px; padding: 12px; margin-bottom: 10px; }
     .starter-box h4 { font-size: 14px; color: var(--warning); margin-bottom: 6px; }
     .starter-box pre { white-space: pre-wrap; font-family: inherit; font-size: 13px; color: var(--text); margin-bottom: 8px; }
-    #diagBox { font-size: 11px; color: #fca5a5; margin-bottom: 8px; display: none; }
   </style>
 </head>
 <body>
 
 <header>
-  <h1>⚖️ Multi-Studio <span class="badge">v9.2</span></h1>
-  <span id="jsStatus" class="status-pill">JS: Старт...</span>
+  <h1>Multi-Studio <span class="badge">v9.3</span></h1>
+  <span id="jsStatus" class="status-pill">JS: Ожидание</span>
 </header>
 
 <div class="container">
-  <div id="diagBox"></div>
-
   <input type="radio" name="mstabs" id="r-news" class="tab-radio" checked>
   <input type="radio" name="mstabs" id="r-rewrite" class="tab-radio">
   <input type="radio" name="mstabs" id="r-cover" class="tab-radio">
@@ -202,12 +199,12 @@
   <input type="radio" name="mstabs" id="r-settings" class="tab-radio">
 
   <nav class="tabs">
-    <label for="r-news" class="tab-label">🏛️ Госдума РФ</label>
-    <label for="r-rewrite" class="tab-label">✍️ Рерайт</label>
-    <label for="r-cover" class="tab-label">🖼️ Обложки</label>
-    <label for="r-avatar" class="tab-label">🛡️ Аватар</label>
-    <label for="r-starter" class="tab-label">🚀 Старт</label>
-    <label for="r-settings" class="tab-label">⚙️ Ссылки</label>
+    <label for="r-news" class="tab-label">Госдума РФ</label>
+    <label for="r-rewrite" class="tab-label">Рерайт</label>
+    <label for="r-cover" class="tab-label">Обложки</label>
+    <label for="r-avatar" class="tab-label">Аватар</label>
+    <label for="r-starter" class="tab-label">Старт</label>
+    <label for="r-settings" class="tab-label">Ссылки</label>
   </nav>
 
   <!-- TAB 1: NEWS -->
@@ -223,8 +220,8 @@
         <option value="gkh">ЖКХ, налоги и финансы</option>
       </select>
       <div class="btn-row">
-        <button type="button" class="btn" id="btnFetchNews">🔄 Загрузить (RSS)</button>
-        <button type="button" class="btn btn-secondary" id="btnLoadFallback">📋 База РФ</button>
+        <button type="button" class="btn" id="btnFetchNews">Загрузить (RSS)</button>
+        <button type="button" class="btn btn-secondary" id="btnLoadFallback">База РФ</button>
       </div>
       <div id="newsStatus" style="font-size:12px;color:var(--muted);margin-bottom:10px;"></div>
       <div id="newsList"></div>
@@ -246,14 +243,14 @@
       <label class="field-lbl" for="sourceText">Исходный текст:</label>
       <textarea id="sourceText" placeholder="Вставьте новость из ленты или свой текст..."></textarea>
       <div class="btn-row">
-        <button type="button" class="btn" id="btnSmartRewrite">✨ Умный рерайт</button>
-        <button type="button" class="btn btn-secondary" id="btnLocalRewrite">⚡ Синонимайзер</button>
+        <button type="button" class="btn" id="btnSmartRewrite">Умный рерайт</button>
+        <button type="button" class="btn btn-secondary" id="btnLocalRewrite">Синонимайзер</button>
       </div>
       <label class="field-lbl" for="resultText">Готовый пост:</label>
       <textarea id="resultText" style="min-height:170px;" placeholder="Результат появится здесь..."></textarea>
       <div class="btn-row">
-        <button type="button" class="btn btn-success" id="btnCopyPost">📋 Копировать</button>
-        <button type="button" class="btn btn-warning" id="btnSendToCover">🖼️ В обложку</button>
+        <button type="button" class="btn btn-success" id="btnCopyPost">Копировать</button>
+        <button type="button" class="btn btn-warning" id="btnSendToCover">В обложку</button>
       </div>
     </div>
   </section>
@@ -264,8 +261,8 @@
       <div class="card-title">Обложки и Карточки</div>
       <label class="field-lbl" for="canvasFormat">Формат:</label>
       <select id="canvasFormat">
-        <option value="cover">Обложка статьи (1200×675)</option>
-        <option value="card">Карточка-памятка (1080×1350)</option>
+        <option value="cover">Обложка статьи (1200x675)</option>
+        <option value="card">Карточка-памятка (1080x1350)</option>
       </select>
       <label class="field-lbl" for="coverBadge">Плашка сверху:</label>
       <input type="text" id="coverBadge" value="ГОСДУМА РФ • НОВЫЕ ЗАКОНЫ">
@@ -282,30 +279,30 @@
         <option value="crimson">Красный (Срочно)</option>
         <option value="dark">Графит (Аналитика)</option>
       </select>
-      <button type="button" class="btn" id="btnRenderCover" style="margin-bottom:10px;">🎨 Обновить картинку</button>
+      <button type="button" class="btn" id="btnRenderCover" style="margin-bottom:10px;">Обновить картинку</button>
       <div class="canvas-wrap"><canvas id="mainCanvas" width="1200" height="675"></canvas></div>
-      <button type="button" class="btn btn-success" id="btnDownloadCover">💾 Скачать PNG</button>
+      <button type="button" class="btn btn-success" id="btnDownloadCover">Скачать PNG</button>
     </div>
   </section>
 
   <!-- TAB 4: AVATAR -->
   <section id="tab-avatar" class="tab-panel">
     <div class="card">
-      <div class="card-title">Аватар канала (800×800)</div>
+      <div class="card-title">Аватар канала (800x800)</div>
       <label class="field-lbl" for="avatarTitle">Название:</label>
       <input type="text" id="avatarTitle" value="ЗАКОНЫ РФ">
       <label class="field-lbl" for="avatarSub">Подпись:</label>
       <input type="text" id="avatarSub" value="ГОСДУМА • ВЫПЛАТЫ">
-      <label class="field-lbl" for="avatarIcon">Иконка:</label>
+      <label class="field-lbl" for="avatarIcon">Символ:</label>
       <select id="avatarIcon">
-        <option value="🏛️">🏛️ Госдума</option>
-        <option value="⚖️">⚖️ Весы</option>
+        <option value="РФ">РФ</option>
+        <option value="§">§ Закон</option>
         <option value="₽">₽ Рубль</option>
-        <option value="📜">📜 Закон</option>
+        <option value="№1">№1 Право</option>
       </select>
-      <button type="button" class="btn" id="btnRenderAvatar" style="margin-bottom:10px;">🎨 Обновить аватар</button>
+      <button type="button" class="btn" id="btnRenderAvatar" style="margin-bottom:10px;">Обновить аватар</button>
       <div class="canvas-wrap"><canvas id="avatarCanvas" width="800" height="800" style="max-width:240px;"></canvas></div>
-      <button type="button" class="btn btn-success" id="btnDownloadAvatar">💾 Скачать Аватар</button>
+      <button type="button" class="btn btn-success" id="btnDownloadAvatar">Скачать Аватар</button>
     </div>
   </section>
 
@@ -329,22 +326,15 @@
       <input type="url" id="linkMail" placeholder="https://pulse.mail.ru/...">
       <label class="field-lbl" for="pikabuTags">Теги для Пикабу:</label>
       <input type="text" id="pikabuTags" value="Госдума, Законы, Выплаты, Пенсии, ЖКХ, Россия">
-      <button type="button" class="btn btn-success" id="btnSaveSettings">💾 Сохранить</button>
+      <button type="button" class="btn btn-success" id="btnSaveSettings">Сохранить</button>
     </div>
   </section>
 </div>
 
 <div id="toast">Готово!</div>
 
+<!-- Block 1: Core UI & Tabs -->
 <script>
-window.onerror = function(msg, url, line) {
-  var db = document.getElementById("diagBox");
-  if (db) {
-    db.style.display = "block";
-    db.textContent = "Ошибка JS (строка " + line + "): " + msg;
-  }
-};
-
 var stBadge = document.getElementById("jsStatus");
 if (stBadge) {
   stBadge.textContent = "JS: Активен";
@@ -361,7 +351,7 @@ var defaultSettings = {
 
 function getSettings() {
   try {
-    var raw = window.localStorage.getItem("ms_v92_cfg");
+    var raw = window.localStorage.getItem("ms_v93_cfg");
     if (!raw) return defaultSettings;
     var p = JSON.parse(raw);
     return {
@@ -418,18 +408,13 @@ function fallbackCopy(text) {
 function switchTab(name) {
   var radio = document.getElementById("r-" + name);
   if (radio) radio.checked = true;
-  if (name === "cover") renderCover();
-  if (name === "avatar") renderAvatar();
+  if (name === "cover" && typeof renderCover === "function") renderCover();
+  if (name === "avatar" && typeof renderAvatar === "function") renderAvatar();
 }
+</script>
 
-var radios = document.querySelectorAll(".tab-radio");
-for (var r = 0; r < radios.length; r++) {
-  radios[r].addEventListener("change", function() {
-    if (this.id === "r-cover") renderCover();
-    if (this.id === "r-avatar") renderAvatar();
-  });
-}
-
+<!-- Block 2: News Feed -->
+<script>
 var fallbackNews = [
   {
     cat: "duma",
@@ -483,7 +468,7 @@ function renderNewsList(list) {
     var btn = document.createElement("button");
     btn.type = "button";
     btn.className = "btn btn-sm";
-    btn.textContent = "✍️ Взять в рерайт";
+    btn.textContent = "Взять в рерайт";
     btn.setAttribute("data-i", String(i));
     btn.addEventListener("click", function() {
       var idx = parseInt(this.getAttribute("data-i"), 10);
@@ -571,7 +556,11 @@ function fetchRssNews() {
 document.getElementById("btnFetchNews").addEventListener("click", fetchRssNews);
 document.getElementById("btnLoadFallback").addEventListener("click", loadFallbackNews);
 document.getElementById("newsCategory").addEventListener("change", loadFallbackNews);
+loadFallbackNews();
+</script>
 
+<!-- Block 3: Rewrite & Editor -->
+<script>
 var pills = document.querySelectorAll(".pill");
 for (var p = 0; p < pills.length; p++) {
   pills[p].addEventListener("click", function() {
@@ -620,7 +609,7 @@ function formatFinalPost(body) {
 ---
 ";
   if (currentPlatform === "dzen") {
-    out += "📌 Подписывайтесь на канал «Законы и выплаты РФ»: " + st.dzen;
+    out += "Подписывайтесь на канал «Законы и выплаты РФ»: " + st.dzen;
   } else if (currentPlatform === "pikabu") {
     out += "Разборы законов Госдумы и выплат РФ: " + st.pikabu + "
 Теги: " + st.tags;
@@ -671,7 +660,10 @@ document.getElementById("btnSendToCover").addEventListener("click", function() {
   switchTab("cover");
   showToast("Передано в обложку!");
 });
+</script>
 
+<!-- Block 4: Canvas Covers & Avatar -->
+<script>
 function wrapText(ctx, text, x, y, maxW, lh, maxL) {
   var pars = text.split("
 ");
@@ -778,11 +770,12 @@ function renderAvatar() {
   ctx.lineWidth = 16;
   ctx.stroke();
 
-  ctx.font = "180px sans-serif";
+  ctx.font = "bold 150px sans-serif";
   ctx.textAlign = "center";
-  ctx.fillStyle = "#ffffff";
-  ctx.fillText(icon, 400, 360);
+  ctx.fillStyle = "#f59e0b";
+  ctx.fillText(icon, 400, 340);
 
+  ctx.fillStyle = "#ffffff";
   ctx.font = "bold 74px sans-serif";
   ctx.fillText(title.toUpperCase(), 400, 495);
 
@@ -820,6 +813,20 @@ document.getElementById("btnDownloadAvatar").addEventListener("click", function(
   downloadCanvas("avatarCanvas", "avatar-800x800.png");
 });
 
+var radios = document.querySelectorAll(".tab-radio");
+for (var r = 0; r < radios.length; r++) {
+  radios[r].addEventListener("change", function() {
+    if (this.id === "r-cover") renderCover();
+    if (this.id === "r-avatar") renderAvatar();
+  });
+}
+
+renderCover();
+renderAvatar();
+</script>
+
+<!-- Block 5: Starter & Settings -->
+<script>
 var starterItems = [
   {
     title: "1. Описание канала",
@@ -860,7 +867,7 @@ for (var s = 0; s < starterItems.length; s++) {
     var btn = document.createElement("button");
     btn.type = "button";
     btn.className = "btn btn-sm btn-secondary";
-    btn.textContent = "📋 Копировать";
+    btn.textContent = "Копировать";
     btn.addEventListener("click", function() { copyText(item.text); });
     box.appendChild(h4);
     box.appendChild(pre);
@@ -882,13 +889,9 @@ document.getElementById("btnSaveSettings").addEventListener("click", function() 
     mail: document.getElementById("linkMail").value.trim() || defaultSettings.mail,
     tags: document.getElementById("pikabuTags").value.trim() || defaultSettings.tags
   };
-  try { window.localStorage.setItem("ms_v92_cfg", JSON.stringify(obj)); } catch (e) {}
+  try { window.localStorage.setItem("ms_v93_cfg", JSON.stringify(obj)); } catch (e) {}
   showToast("Сохранено!");
 });
-
-loadFallbackNews();
-renderCover();
-renderAvatar();
 </script>
 </body>
 </html>
