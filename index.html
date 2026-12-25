@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-  <title>Multi-Studio v8.2 — Госдума и выплаты РФ</title>
+  <title>Multi-Studio v8.4 — Госдума и выплаты РФ</title>
   <style>
     :root {
       --bg: #0f1117;
@@ -165,8 +165,8 @@
 <body>
 
 <header>
-  <h1>⚖️ Multi-Studio <span class="badge">v8.2</span></h1>
-  <span id="jsStatus" class="status-pill">JS: Загрузка...</span>
+  <h1>⚖️ Multi-Studio <span class="badge">v8.4</span></h1>
+  <span id="jsStatus" class="status-pill">Проверка JS</span>
 </header>
 
 <div class="container">
@@ -306,295 +306,287 @@
 <div id="toast">Готово!</div>
 
 <script>
-window.onerror = function(msg, url, line) {
-  var st = document.getElementById("jsStatus");
-  if (st) {
-    st.textContent = "Ошибка JS: " + line;
-    st.style.color = "#ef4444";
-  }
+// Step 1: Immediate indicator update
+var stBadge = document.getElementById("jsStatus");
+if (stBadge) {
+  stBadge.textContent = "JS: Активен";
+  stBadge.className = "status-pill ok";
+}
+
+var currentPlatform = "dzen";
+var defaultSettings = {
+  dzen: "https://dzen.ru/",
+  pikabu: "https://pikabu.ru/",
+  mail: "https://mail.ru/",
+  tags: "Госдума, Законы, Выплаты, Пенсии, ЖКХ, Россия"
 };
 
-function initApp() {
-  var stBadge = document.getElementById("jsStatus");
-  if (stBadge) {
-    stBadge.textContent = "JS: Активен";
-    stBadge.className = "status-pill ok";
+function getSettings() {
+  try {
+    var raw = window.localStorage.getItem("ms_v84_cfg");
+    if (!raw) return defaultSettings;
+    var p = JSON.parse(raw);
+    return {
+      dzen: p.dzen || defaultSettings.dzen,
+      pikabu: p.pikabu || defaultSettings.pikabu,
+      mail: p.mail || defaultSettings.mail,
+      tags: p.tags || defaultSettings.tags
+    };
+  } catch (e) {
+    return defaultSettings;
   }
+}
 
-  var currentPlatform = "dzen";
-  var defaultSettings = {
-    dzen: "https://dzen.ru/",
-    pikabu: "https://pikabu.ru/",
-    mail: "https://mail.ru/",
-    tags: "Госдума, Законы, Выплаты, Пенсии, ЖКХ, Россия"
-  };
+var toastTimer = null;
+function showToast(msg, isErr) {
+  var el = document.getElementById("toast");
+  if (!el) return;
+  el.textContent = msg;
+  el.style.background = isErr ? "#ef4444" : "#10b981";
+  el.className = "show";
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(function() { el.className = ""; }, 2200);
+}
 
-  function getSettings() {
-    try {
-      var raw = localStorage.getItem("ms_v82_cfg");
-      if (!raw) return defaultSettings;
-      var p = JSON.parse(raw);
-      return {
-        dzen: p.dzen || defaultSettings.dzen,
-        pikabu: p.pikabu || defaultSettings.pikabu,
-        mail: p.mail || defaultSettings.mail,
-        tags: p.tags || defaultSettings.tags
-      };
-    } catch (e) {
-      return defaultSettings;
-    }
-  }
-
-  var toastTimer = null;
-  function showToast(msg, isErr) {
-    var el = document.getElementById("toast");
-    if (!el) return;
-    el.textContent = msg;
-    el.style.background = isErr ? "#ef4444" : "#10b981";
-    el.className = "show";
-    clearTimeout(toastTimer);
-    toastTimer = setTimeout(function() { el.className = ""; }, 2200);
-  }
-
-  function copyText(text) {
-    if (!text) { showToast("Пусто!", true); return; }
-    if (navigator.clipboard && navigator.clipboard.writeText) {
-      navigator.clipboard.writeText(text).then(function() {
-        showToast("Скопировано!");
-      }, function() {
-        fallbackCopy(text);
-      });
-    } else {
-      fallbackCopy(text);
-    }
-  }
-
-  function fallbackCopy(text) {
-    var ta = document.createElement("textarea");
-    ta.value = text;
-    ta.style.position = "fixed";
-    ta.style.opacity = "0";
-    document.body.appendChild(ta);
-    ta.select();
-    try {
-      document.execCommand("copy");
+function copyText(text) {
+  if (!text) { showToast("Пусто!", true); return; }
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(text).then(function() {
       showToast("Скопировано!");
-    } catch (e) {
-      showToast("Ошибка копирования", true);
-    }
-    document.body.removeChild(ta);
-  }
-
-  function switchTab(name) {
-    var btns = document.querySelectorAll(".tab-btn");
-    var panels = document.querySelectorAll(".tab-panel");
-    for (var i = 0; i < btns.length; i++) {
-      if (btns[i].getAttribute("data-tab") === name) {
-        btns[i].classList.add("active");
-      } else {
-        btns[i].classList.remove("active");
-      }
-    }
-    for (var j = 0; j < panels.length; j++) {
-      if (panels[j].id === "tab-" + name) {
-        panels[j].classList.add("active");
-      } else {
-        panels[j].classList.remove("active");
-      }
-    }
-    if (name === "cover") renderCover();
-    if (name === "avatar") renderAvatar();
-  }
-
-  var tabBtns = document.querySelectorAll(".tab-btn");
-  for (var t = 0; t < tabBtns.length; t++) {
-    tabBtns[t].addEventListener("click", function() {
-      switchTab(this.getAttribute("data-tab"));
+    }, function() {
+      fallbackCopy(text);
     });
+  } else {
+    fallbackCopy(text);
   }
+}
 
-  var fallbackNews = [
-    {
-      cat: "duma",
-      source: "Госдума РФ • Федеральный обзор",
-      title: "Новые законы Госдумы вступают в силу по всей России: обзор для граждан",
-      desc: "Депутаты Государственной Думы приняли пакет социально значимых законов об индексации выплат, защите от мошенников и упрощении оформления льгот через Госуслуги."
-    },
-    {
-      cat: "pensions",
-      source: "Соцфонд РФ • Вся Россия",
-      title: "Индексация страховых и социальных пенсий по всей РФ: кто получит прибавку",
-      desc: "Перерасчёт выплат для пенсионеров проводится автоматически на основании данных Социального фонда России. Разбираем, как проверить обновлённый размер пенсии онлайн."
-    },
-    {
-      cat: "benefits",
-      source: "Госуслуги РФ • Пособия",
-      title: "Единое пособие на детей и маткапитал: федеральные правила расчёта доходов",
-      desc: "При назначении выплаты по всей России учитываются официальные доходы семьи за расчётный период. Поясняем, какие поступления не влияют на одобрение пособия."
-    },
-    {
-      cat: "gkh",
-      source: "ЖКХ и Налоги РФ • Памятка",
-      title: "Федеральная субсидия на ЖКУ и налоговые вычеты: как вернуть часть расходов",
-      desc: "Граждане России, чьи расходы на коммуналку превышают допустимую долю дохода семьи, могут оформить государственную субсидию через Госуслуги или МФЦ."
+function fallbackCopy(text) {
+  var ta = document.createElement("textarea");
+  ta.value = text;
+  ta.style.position = "fixed";
+  ta.style.opacity = "0";
+  document.body.appendChild(ta);
+  ta.select();
+  try {
+    document.execCommand("copy");
+    showToast("Скопировано!");
+  } catch (e) {
+    showToast("Ошибка копирования", true);
+  }
+  document.body.removeChild(ta);
+}
+
+function switchTab(name) {
+  var btns = document.querySelectorAll(".tab-btn");
+  var panels = document.querySelectorAll(".tab-panel");
+  for (var i = 0; i < btns.length; i++) {
+    if (btns[i].getAttribute("data-tab") === name) {
+      btns[i].classList.add("active");
+    } else {
+      btns[i].classList.remove("active");
     }
-  ];
+  }
+  for (var j = 0; j < panels.length; j++) {
+    if (panels[j].id === "tab-" + name) {
+      panels[j].classList.add("active");
+    } else {
+      panels[j].classList.remove("active");
+    }
+  }
+  if (name === "cover") renderCover();
+  if (name === "avatar") renderAvatar();
+}
 
-  var currentNews = [];
+var tabBtns = document.querySelectorAll(".tab-btn");
+for (var t = 0; t < tabBtns.length; t++) {
+  tabBtns[t].addEventListener("click", function() {
+    switchTab(this.getAttribute("data-tab"));
+  });
+}
 
-  function renderNewsList(list) {
-    currentNews = list;
-    var box = document.getElementById("newsList");
-    box.innerHTML = "";
-    for (var i = 0; i < list.length; i++) {
-      var item = list[i];
-      var card = document.createElement("div");
-      card.className = "news-item";
+var fallbackNews = [
+  {
+    cat: "duma",
+    source: "Госдума РФ • Федеральный обзор",
+    title: "Новые законы Госдумы вступают в силу по всей России: обзор для граждан",
+    desc: "Депутаты Государственной Думы приняли пакет социально значимых законов об индексации выплат, защите от мошенников и упрощении оформления льгот через Госуслуги."
+  },
+  {
+    cat: "pensions",
+    source: "Соцфонд РФ • Вся Россия",
+    title: "Индексация страховых и социальных пенсий по всей РФ: кто получит прибавку",
+    desc: "Перерасчёт выплат для пенсионеров проводится автоматически на основании данных Социального фонда России. Разбираем, как проверить обновлённый размер пенсии онлайн."
+  },
+  {
+    cat: "benefits",
+    source: "Госуслуги РФ • Пособия",
+    title: "Единое пособие на детей и маткапитал: федеральные правила расчёта доходов",
+    desc: "При назначении выплаты по всей России учитываются официальные доходы семьи за расчётный период. Поясняем, какие поступления не влияют на одобрение пособия."
+  },
+  {
+    cat: "gkh",
+    source: "ЖКХ и Налоги РФ • Памятка",
+    title: "Федеральная субсидия на ЖКУ и налоговые вычеты: как вернуть часть расходов",
+    desc: "Граждане России, чьи расходы на коммуналку превышают допустимую долю дохода семьи, могут оформить государственную субсидию через Госуслуги или МФЦ."
+  }
+];
 
-      var meta = document.createElement("div");
-      meta.className = "news-meta";
-      meta.textContent = item.source;
+var currentNews = [];
 
-      var title = document.createElement("div");
-      title.className = "news-title";
-      title.textContent = item.title;
+function renderNewsList(list) {
+  currentNews = list;
+  var box = document.getElementById("newsList");
+  box.innerHTML = "";
+  for (var i = 0; i < list.length; i++) {
+    var item = list[i];
+    var card = document.createElement("div");
+    card.className = "news-item";
 
-      var desc = document.createElement("div");
-      desc.className = "news-desc";
-      desc.textContent = item.desc;
+    var meta = document.createElement("div");
+    meta.className = "news-meta";
+    meta.textContent = item.source;
 
-      var btn = document.createElement("button");
-      btn.type = "button";
-      btn.className = "btn btn-sm";
-      btn.textContent = "✍️ Взять в рерайт";
-      btn.setAttribute("data-i", String(i));
-      btn.addEventListener("click", function() {
-        var idx = parseInt(this.getAttribute("data-i"), 10);
-        var sel = currentNews[idx];
-        if (sel) {
-          document.getElementById("articleTitle").value = sel.title;
-          document.getElementById("sourceText").value = sel.title + "
+    var title = document.createElement("div");
+    title.className = "news-title";
+    title.textContent = item.title;
+
+    var desc = document.createElement("div");
+    desc.className = "news-desc";
+    desc.textContent = item.desc;
+
+    var btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "btn btn-sm";
+    btn.textContent = "✍️ Взять в рерайт";
+    btn.setAttribute("data-i", String(i));
+    btn.addEventListener("click", function() {
+      var idx = parseInt(this.getAttribute("data-i"), 10);
+      var sel = currentNews[idx];
+      if (sel) {
+        document.getElementById("articleTitle").value = sel.title;
+        document.getElementById("sourceText").value = sel.title + "
 
 " + sel.desc;
-          switchTab("rewrite");
-          showToast("Перенесено в редактор!");
-        }
-      });
+        switchTab("rewrite");
+        showToast("Перенесено в редактор!");
+      }
+    });
 
-      card.appendChild(meta);
-      card.appendChild(title);
-      card.appendChild(desc);
-      card.appendChild(btn);
-      box.appendChild(card);
-    }
+    card.appendChild(meta);
+    card.appendChild(title);
+    card.appendChild(desc);
+    card.appendChild(btn);
+    box.appendChild(card);
   }
+}
 
-  function loadFallbackNews() {
-    var cat = document.getElementById("newsCategory").value;
-    var out = [];
-    for (var i = 0; i < fallbackNews.length; i++) {
-      if (cat === "all" || fallbackNews[i].cat === cat) out.push(fallbackNews[i]);
-    }
-    document.getElementById("newsStatus").textContent = "Показаны федеральные шаблоны (" + out.length + ")";
-    renderNewsList(out);
+function loadFallbackNews() {
+  var cat = document.getElementById("newsCategory").value;
+  var out = [];
+  for (var i = 0; i < fallbackNews.length; i++) {
+    if (cat === "all" || fallbackNews[i].cat === cat) out.push(fallbackNews[i]);
   }
+  document.getElementById("newsStatus").textContent = "Показаны федеральные шаблоны (" + out.length + ")";
+  renderNewsList(out);
+}
 
-  function fetchRssNews() {
-    var statusEl = document.getElementById("newsStatus");
-    var cat = document.getElementById("newsCategory").value;
-    statusEl.textContent = "Загрузка новостей Госдумы РФ...";
+function fetchRssNews() {
+  var statusEl = document.getElementById("newsStatus");
+  var cat = document.getElementById("newsCategory").value;
+  statusEl.textContent = "Загрузка новостей Госдумы РФ...";
 
-    var rssMap = {
-      all: "http://duma.gov.ru/news/rss/",
-      duma: "http://duma.gov.ru/news/rss/",
-      pensions: "https://news.google.com/rss/search?q=" + encodeURIComponent("Госдума пенсии Соцфонд РФ") + "&hl=ru&gl=RU&ceid=RU:ru",
-      benefits: "https://news.google.com/rss/search?q=" + encodeURIComponent("Госдума пособия выплаты Россия") + "&hl=ru&gl=RU&ceid=RU:ru",
-      gkh: "https://news.google.com/rss/search?q=" + encodeURIComponent("Госдума ЖКХ налоги законы РФ") + "&hl=ru&gl=RU&ceid=RU:ru"
-    };
+  var rssMap = {
+    all: "http://duma.gov.ru/news/rss/",
+    duma: "http://duma.gov.ru/news/rss/",
+    pensions: "https://news.google.com/rss/search?q=" + encodeURIComponent("Госдума пенсии Соцфонд РФ") + "&hl=ru&gl=RU&ceid=RU:ru",
+    benefits: "https://news.google.com/rss/search?q=" + encodeURIComponent("Госдума пособия выплаты Россия") + "&hl=ru&gl=RU&ceid=RU:ru",
+    gkh: "https://news.google.com/rss/search?q=" + encodeURIComponent("Госдума ЖКХ налоги законы РФ") + "&hl=ru&gl=RU&ceid=RU:ru"
+  };
 
-    var apiUrl = "https://api.rss2json.com/v1/api.json?rss_url=" + encodeURIComponent(rssMap[cat] || rssMap.all);
-    var xhr = new XMLHttpRequest();
-    xhr.open("GET", apiUrl, true);
-    xhr.timeout = 8000;
-    xhr.onload = function() {
-      if (xhr.status >= 200 && xhr.status < 300) {
-        try {
-          var data = JSON.parse(xhr.responseText);
-          if (data && data.status === "ok" && data.items && data.items.length > 0) {
-            var mapped = [];
-            var limit = Math.min(data.items.length, 10);
-            for (var i = 0; i < limit; i++) {
-              var it = data.items[i];
-              var clean = (it.description || "").replace(/<[^>]*>/g, "").trim();
-              if (clean.length > 220) clean = clean.slice(0, 217) + "...";
-              mapped.push({
-                cat: cat,
-                source: (cat === "all" || cat === "duma") ? "Госдума РФ • Официально" : (it.author || "Новости РФ"),
-                title: it.title || "Новость Госдумы РФ",
-                desc: clean || "Подробности изменений в федеральном законодательстве России."
-              });
-            }
-            statusEl.textContent = "Загружено новостей: " + mapped.length;
-            renderNewsList(mapped);
-            showToast("Лента обновлена!");
-            return;
+  var apiUrl = "https://api.rss2json.com/v1/api.json?rss_url=" + encodeURIComponent(rssMap[cat] || rssMap.all);
+  var xhr = new XMLHttpRequest();
+  xhr.open("GET", apiUrl, true);
+  xhr.timeout = 8000;
+  xhr.onload = function() {
+    if (xhr.status >= 200 && xhr.status < 300) {
+      try {
+        var data = JSON.parse(xhr.responseText);
+        if (data && data.status === "ok" && data.items && data.items.length > 0) {
+          var mapped = [];
+          var limit = Math.min(data.items.length, 10);
+          for (var i = 0; i < limit; i++) {
+            var it = data.items[i];
+            var clean = (it.description || "").replace(/<[^>]*>/g, "").trim();
+            if (clean.length > 220) clean = clean.slice(0, 217) + "...";
+            mapped.push({
+              cat: cat,
+              source: (cat === "all" || cat === "duma") ? "Госдума РФ • Официально" : (it.author || "Новости РФ"),
+              title: it.title || "Новость Госдумы РФ",
+              desc: clean || "Подробности изменений в федеральном законодательстве России."
+            });
           }
-        } catch (e) {}
-      }
-      statusEl.textContent = "RSS-шлюз недоступен — показаны федеральные шаблоны.";
-      loadFallbackNews();
-    };
-    xhr.onerror = xhr.ontimeout = function() {
-      statusEl.textContent = "Нет ответа от RSS — загружена база РФ.";
-      loadFallbackNews();
-    };
-    xhr.send();
-  }
+          statusEl.textContent = "Загружено новостей: " + mapped.length;
+          renderNewsList(mapped);
+          showToast("Лента обновлена!");
+          return;
+        }
+      } catch (e) {}
+    }
+    statusEl.textContent = "RSS-шлюз недоступен — показаны федеральные шаблоны.";
+    loadFallbackNews();
+  };
+  xhr.onerror = xhr.ontimeout = function() {
+    statusEl.textContent = "Нет ответа от RSS — загружена база РФ.";
+    loadFallbackNews();
+  };
+  xhr.send();
+}
 
-  document.getElementById("btnFetchNews").addEventListener("click", fetchRssNews);
-  document.getElementById("btnLoadFallback").addEventListener("click", loadFallbackNews);
-  document.getElementById("newsCategory").addEventListener("change", loadFallbackNews);
+document.getElementById("btnFetchNews").addEventListener("click", fetchRssNews);
+document.getElementById("btnLoadFallback").addEventListener("click", loadFallbackNews);
+document.getElementById("newsCategory").addEventListener("change", loadFallbackNews);
 
-  var pills = document.querySelectorAll(".pill");
-  for (var p = 0; p < pills.length; p++) {
-    pills[p].addEventListener("click", function() {
-      currentPlatform = this.getAttribute("data-platform");
-      for (var k = 0; k < pills.length; k++) {
-        pills[k].classList.remove("active");
-      }
-      this.classList.add("active");
-      var cur = document.getElementById("resultText").value.trim();
-      if (cur) formatFinalPost(cur.split("
+var pills = document.querySelectorAll(".pill");
+for (var p = 0; p < pills.length; p++) {
+  pills[p].addEventListener("click", function() {
+    currentPlatform = this.getAttribute("data-platform");
+    for (var k = 0; k < pills.length; k++) {
+      pills[k].classList.remove("active");
+    }
+    this.classList.add("active");
+    var cur = document.getElementById("resultText").value.trim();
+    if (cur) formatFinalPost(cur.split("
 
 ---
 ")[0]);
-    });
-  }
+  });
+}
 
-  var dict = [
-    [/необходимо/gi, "нужно"],
-    [/осуществляется/gi, "проводится"],
-    [/граждане/gi, "россияне"],
-    [/гражданам/gi, "жителям страны"],
-    [/денежные средства/gi, "выплаты"],
-    [/в настоящее время/gi, "сейчас"],
-    [/получить/gi, "оформить"],
-    [/согласно закону/gi, "по действующим правилам"]
-  ];
+var dict = [
+  [/необходимо/gi, "нужно"],
+  [/осуществляется/gi, "проводится"],
+  [/граждане/gi, "россияне"],
+  [/гражданам/gi, "жителям страны"],
+  [/денежные средства/gi, "выплаты"],
+  [/в настоящее время/gi, "сейчас"],
+  [/получить/gi, "оформить"],
+  [/согласно закону/gi, "по действующим правилам"]
+];
 
-  function localSynonymize(text) {
-    var s = text;
-    for (var i = 0; i < dict.length; i++) s = s.replace(dict[i][0], dict[i][1]);
-    return s;
-  }
+function localSynonymize(text) {
+  var s = text;
+  for (var i = 0; i < dict.length; i++) s = s.replace(dict[i][0], dict[i][1]);
+  return s;
+}
 
-  function formatFinalPost(body) {
-    var title = document.getElementById("articleTitle").value.trim();
-    var st = getSettings();
-    var out = title ? (title + "
+function formatFinalPost(body) {
+  var title = document.getElementById("articleTitle").value.trim();
+  var st = getSettings();
+  var out = title ? (title + "
 
 ") : "";
-    out += body.trim() + "
+  out += body.trim() + "
 
 Что важно сделать:
 1. Проверить статус начислений на Госуслугах или в СФР.
@@ -602,215 +594,215 @@ function initApp() {
 
 ---
 ";
-    if (currentPlatform === "dzen") {
-      out += "📌 Подписывайтесь на канал «Законы и выплаты РФ»: " + st.dzen;
-    } else if (currentPlatform === "pikabu") {
-      out += "Разборы законов Госдумы и выплат РФ: " + st.pikabu + "
+  if (currentPlatform === "dzen") {
+    out += "📌 Подписывайтесь на канал «Законы и выплаты РФ»: " + st.dzen;
+  } else if (currentPlatform === "pikabu") {
+    out += "Разборы законов Госдумы и выплат РФ: " + st.pikabu + "
 Теги: " + st.tags;
-    } else {
-      out += "Другие памятки по законам РФ: " + st.mail;
-    }
-    document.getElementById("resultText").value = out;
+  } else {
+    out += "Другие памятки по законам РФ: " + st.mail;
   }
+  document.getElementById("resultText").value = out;
+}
 
-  document.getElementById("btnLocalRewrite").addEventListener("click", function() {
-    var src = document.getElementById("sourceText").value.trim();
-    if (!src) { showToast("Вставьте текст!", true); return; }
-    formatFinalPost(localSynonymize(src));
-    showToast("Рерайт готов!");
-  });
+document.getElementById("btnLocalRewrite").addEventListener("click", function() {
+  var src = document.getElementById("sourceText").value.trim();
+  if (!src) { showToast("Вставьте текст!", true); return; }
+  formatFinalPost(localSynonymize(src));
+  showToast("Рерайт готов!");
+});
 
-  document.getElementById("btnSmartRewrite").addEventListener("click", function() {
-    var src = document.getElementById("sourceText").value.trim();
-    if (!src) { showToast("Вставьте текст!", true); return; }
-    showToast("Обработка...");
-    var prompt = encodeURIComponent("Сделай понятный рерайт новости о законах Госдумы и выплатах РФ для блога (3 коротких абзаца): " + src.slice(0, 1000));
-    var xhr = new XMLHttpRequest();
-    xhr.open("GET", "https://text.pollinations.ai/" + prompt, true);
-    xhr.timeout = 10000;
-    xhr.onload = function() {
-      if (xhr.status >= 200 && xhr.status < 300 && xhr.responseText && xhr.responseText.trim().length > 25) {
-        formatFinalPost(xhr.responseText.trim());
-        showToast("Онлайн-рерайт готов!");
-      } else {
-        formatFinalPost(localSynonymize(src));
-        showToast("Применён синонимайзер");
-      }
-    };
-    xhr.onerror = xhr.ontimeout = function() {
+document.getElementById("btnSmartRewrite").addEventListener("click", function() {
+  var src = document.getElementById("sourceText").value.trim();
+  if (!src) { showToast("Вставьте текст!", true); return; }
+  showToast("Обработка...");
+  var prompt = encodeURIComponent("Сделай понятный рерайт новости о законах Госдумы и выплатах РФ для блога (3 коротких абзаца): " + src.slice(0, 1000));
+  var xhr = new XMLHttpRequest();
+  xhr.open("GET", "https://text.pollinations.ai/" + prompt, true);
+  xhr.timeout = 10000;
+  xhr.onload = function() {
+    if (xhr.status >= 200 && xhr.status < 300 && xhr.responseText && xhr.responseText.trim().length > 25) {
+      formatFinalPost(xhr.responseText.trim());
+      showToast("Онлайн-рерайт готов!");
+    } else {
       formatFinalPost(localSynonymize(src));
       showToast("Применён синонимайзер");
-    };
-    xhr.send();
-  });
-
-  document.getElementById("btnCopyPost").addEventListener("click", function() {
-    copyText(document.getElementById("resultText").value);
-  });
-
-  document.getElementById("btnSendToCover").addEventListener("click", function() {
-    var t = document.getElementById("articleTitle").value.trim();
-    if (t) document.getElementById("coverHeadline").value = t;
-    switchTab("cover");
-    showToast("Передано в обложку!");
-  });
-
-  function wrapText(ctx, text, x, y, maxW, lh, maxL) {
-    var pars = text.split("
-");
-    var cy = y, count = 0;
-    for (var p = 0; p < pars.length; p++) {
-      var words = pars[p].split(" ");
-      var line = "";
-      for (var n = 0; n < words.length; n++) {
-        var test = line + words[n] + " ";
-        if (ctx.measureText(test).width > maxW && n > 0) {
-          ctx.fillText(line.trim(), x, cy);
-          line = words[n] + " ";
-          cy += lh;
-          count++;
-          if (maxL && count >= maxL) return cy;
-        } else {
-          line = test;
-        }
-      }
-      ctx.fillText(line.trim(), x, cy);
-      cy += lh * 1.15;
-      count++;
-      if (maxL && count >= maxL) return cy;
     }
-    return cy;
-  }
-
-  var themes = {
-    navy: { bg1: "#0f2042", bg2: "#1e3a8a", acc: "#f59e0b", bBg: "#f59e0b", bTxt: "#111827" },
-    emerald: { bg1: "#064e3b", bg2: "#047857", acc: "#34d399", bBg: "#fbbf24", bTxt: "#111827" },
-    crimson: { bg1: "#450a0a", bg2: "#991b1b", acc: "#fca5a5", bBg: "#ffffff", bTxt: "#991b1b" },
-    dark: { bg1: "#111827", bg2: "#1f2937", acc: "#60a5fa", bBg: "#3b82f6", bTxt: "#ffffff" }
   };
+  xhr.onerror = xhr.ontimeout = function() {
+    formatFinalPost(localSynonymize(src));
+    showToast("Применён синонимайзер");
+  };
+  xhr.send();
+});
 
-  function renderCover() {
-    var c = document.getElementById("mainCanvas");
-    if (!c || !c.getContext) return;
-    var ctx = c.getContext("2d");
-    var fmt = document.getElementById("canvasFormat").value;
-    var th = themes[document.getElementById("coverTheme").value] || themes.navy;
-    var badge = document.getElementById("coverBadge").value.trim();
-    var head = document.getElementById("coverHeadline").value.trim();
-    var sub = document.getElementById("coverSubtext").value.trim();
+document.getElementById("btnCopyPost").addEventListener("click", function() {
+  copyText(document.getElementById("resultText").value);
+});
 
-    var w = fmt === "cover" ? 1200 : 1080;
-    var h = fmt === "cover" ? 675 : 1350;
-    c.width = w;
-    c.height = h;
+document.getElementById("btnSendToCover").addEventListener("click", function() {
+  var t = document.getElementById("articleTitle").value.trim();
+  if (t) document.getElementById("coverHeadline").value = t;
+  switchTab("cover");
+  showToast("Передано в обложку!");
+});
 
-    var g = ctx.createLinearGradient(0, 0, w, h);
-    g.addColorStop(0, th.bg1);
-    g.addColorStop(1, th.bg2);
-    ctx.fillStyle = g;
-    ctx.fillRect(0, 0, w, h);
-
-    ctx.fillStyle = th.acc;
-    ctx.fillRect(65, 75, 12, h - 150);
-
-    if (badge) {
-      ctx.font = "bold 28px sans-serif";
-      var bw = ctx.measureText(badge).width + 40;
-      ctx.fillStyle = th.bBg;
-      ctx.fillRect(105, 75, bw, 50);
-      ctx.fillStyle = th.bTxt;
-      ctx.fillText(badge, 125, 110);
+function wrapText(ctx, text, x, y, maxW, lh, maxL) {
+  var pars = text.split("
+");
+  var cy = y, count = 0;
+  for (var p = 0; p < pars.length; p++) {
+    var words = pars[p].split(" ");
+    var line = "";
+    for (var n = 0; n < words.length; n++) {
+      var test = line + words[n] + " ";
+      if (ctx.measureText(test).width > maxW && n > 0) {
+        ctx.fillText(line.trim(), x, cy);
+        line = words[n] + " ";
+        cy += lh;
+        count++;
+        if (maxL && count >= maxL) return cy;
+      } else {
+        line = test;
+      }
     }
+    ctx.fillText(line.trim(), x, cy);
+    cy += lh * 1.15;
+    count++;
+    if (maxL && count >= maxL) return cy;
+  }
+  return cy;
+}
 
-    ctx.fillStyle = "#ffffff";
-    ctx.font = fmt === "cover" ? "bold 54px sans-serif" : "bold 62px sans-serif";
-    var ny = wrapText(ctx, head, 105, 200, w - 170, fmt === "cover" ? 68 : 78, fmt === "cover" ? 4 : 5);
+var themes = {
+  navy: { bg1: "#0f2042", bg2: "#1e3a8a", acc: "#f59e0b", bBg: "#f59e0b", bTxt: "#111827" },
+  emerald: { bg1: "#064e3b", bg2: "#047857", acc: "#34d399", bBg: "#fbbf24", bTxt: "#111827" },
+  crimson: { bg1: "#450a0a", bg2: "#991b1b", acc: "#fca5a5", bBg: "#ffffff", bTxt: "#991b1b" },
+  dark: { bg1: "#111827", bg2: "#1f2937", acc: "#60a5fa", bBg: "#3b82f6", bTxt: "#ffffff" }
+};
 
-    if (fmt === "card" && sub) {
-      ctx.fillStyle = "rgba(255,255,255,0.1)";
-      ctx.fillRect(105, ny + 25, w - 170, h - ny - 180);
-      ctx.fillStyle = "#e2e8f0";
-      ctx.font = "38px sans-serif";
-      wrapText(ctx, sub, 130, ny + 90, w - 220, 56, 10);
-    }
+function renderCover() {
+  var c = document.getElementById("mainCanvas");
+  if (!c || !c.getContext) return;
+  var ctx = c.getContext("2d");
+  var fmt = document.getElementById("canvasFormat").value;
+  var th = themes[document.getElementById("coverTheme").value] || themes.navy;
+  var badge = document.getElementById("coverBadge").value.trim();
+  var head = document.getElementById("coverHeadline").value.trim();
+  var sub = document.getElementById("coverSubtext").value.trim();
 
-    ctx.fillStyle = th.acc;
-    ctx.font = "bold 26px sans-serif";
-    ctx.fillText("ГОСДУМА • ЗАКОНЫ И ВЫПЛАТЫ РФ", 105, h - 65);
+  var w = fmt === "cover" ? 1200 : 1080;
+  var h = fmt === "cover" ? 675 : 1350;
+  c.width = w;
+  c.height = h;
+
+  var g = ctx.createLinearGradient(0, 0, w, h);
+  g.addColorStop(0, th.bg1);
+  g.addColorStop(1, th.bg2);
+  ctx.fillStyle = g;
+  ctx.fillRect(0, 0, w, h);
+
+  ctx.fillStyle = th.acc;
+  ctx.fillRect(65, 75, 12, h - 150);
+
+  if (badge) {
+    ctx.font = "bold 28px sans-serif";
+    var bw = ctx.measureText(badge).width + 40;
+    ctx.fillStyle = th.bBg;
+    ctx.fillRect(105, 75, bw, 50);
+    ctx.fillStyle = th.bTxt;
+    ctx.fillText(badge, 125, 110);
   }
 
-  function renderAvatar() {
-    var c = document.getElementById("avatarCanvas");
-    if (!c || !c.getContext) return;
-    var ctx = c.getContext("2d");
-    var title = document.getElementById("avatarTitle").value.trim() || "ЗАКОНЫ РФ";
-    var sub = document.getElementById("avatarSub").value.trim() || "ГОСДУМА";
-    var icon = document.getElementById("avatarIcon").value;
+  ctx.fillStyle = "#ffffff";
+  ctx.font = fmt === "cover" ? "bold 54px sans-serif" : "bold 62px sans-serif";
+  var ny = wrapText(ctx, head, 105, 200, w - 170, fmt === "cover" ? 68 : 78, fmt === "cover" ? 4 : 5);
 
-    c.width = 800;
-    c.height = 800;
-    var g = ctx.createRadialGradient(400, 350, 80, 400, 400, 500);
-    g.addColorStop(0, "#1e3a8a");
-    g.addColorStop(1, "#090d16");
-    ctx.fillStyle = g;
-    ctx.fillRect(0, 0, 800, 800);
-
-    ctx.beginPath();
-    ctx.arc(400, 400, 355, 0, Math.PI * 2);
-    ctx.strokeStyle = "#f59e0b";
-    ctx.lineWidth = 16;
-    ctx.stroke();
-
-    ctx.font = "180px sans-serif";
-    ctx.textAlign = "center";
-    ctx.fillStyle = "#ffffff";
-    ctx.fillText(icon, 400, 360);
-
-    ctx.font = "bold 74px sans-serif";
-    ctx.fillText(title.toUpperCase(), 400, 495);
-
-    ctx.font = "bold 36px sans-serif";
-    ctx.fillStyle = "#fbbf24";
-    ctx.fillText(sub.toUpperCase(), 400, 565);
-    ctx.textAlign = "left";
+  if (fmt === "card" && sub) {
+    ctx.fillStyle = "rgba(255,255,255,0.1)";
+    ctx.fillRect(105, ny + 25, w - 170, h - ny - 180);
+    ctx.fillStyle = "#e2e8f0";
+    ctx.font = "38px sans-serif";
+    wrapText(ctx, sub, 130, ny + 90, w - 220, 56, 10);
   }
 
-  function downloadCanvas(id, name) {
-    var c = document.getElementById(id);
-    try {
-      var a = document.createElement("a");
-      a.download = name;
-      a.href = c.toDataURL("image/png");
-      document.body.appendChild(a);
-      a.click();
-      document.body.removeChild(a);
-      showToast("PNG сохранён!");
-    } catch (e) {
-      showToast("Ошибка сохранения", true);
-    }
+  ctx.fillStyle = th.acc;
+  ctx.font = "bold 26px sans-serif";
+  ctx.fillText("ГОСДУМА • ЗАКОНЫ И ВЫПЛАТЫ РФ", 105, h - 65);
+}
+
+function renderAvatar() {
+  var c = document.getElementById("avatarCanvas");
+  if (!c || !c.getContext) return;
+  var ctx = c.getContext("2d");
+  var title = document.getElementById("avatarTitle").value.trim() || "ЗАКОНЫ РФ";
+  var sub = document.getElementById("avatarSub").value.trim() || "ГОСДУМА";
+  var icon = document.getElementById("avatarIcon").value;
+
+  c.width = 800;
+  c.height = 800;
+  var g = ctx.createRadialGradient(400, 350, 80, 400, 400, 500);
+  g.addColorStop(0, "#1e3a8a");
+  g.addColorStop(1, "#090d16");
+  ctx.fillStyle = g;
+  ctx.fillRect(0, 0, 800, 800);
+
+  ctx.beginPath();
+  ctx.arc(400, 400, 355, 0, Math.PI * 2);
+  ctx.strokeStyle = "#f59e0b";
+  ctx.lineWidth = 16;
+  ctx.stroke();
+
+  ctx.font = "180px sans-serif";
+  ctx.textAlign = "center";
+  ctx.fillStyle = "#ffffff";
+  ctx.fillText(icon, 400, 360);
+
+  ctx.font = "bold 74px sans-serif";
+  ctx.fillText(title.toUpperCase(), 400, 495);
+
+  ctx.font = "bold 36px sans-serif";
+  ctx.fillStyle = "#fbbf24";
+  ctx.fillText(sub.toUpperCase(), 400, 565);
+  ctx.textAlign = "left";
+}
+
+function downloadCanvas(id, name) {
+  var c = document.getElementById(id);
+  try {
+    var a = document.createElement("a");
+    a.download = name;
+    a.href = c.toDataURL("image/png");
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    showToast("PNG сохранён!");
+  } catch (e) {
+    showToast("Ошибка сохранения", true);
   }
+}
 
-  document.getElementById("btnRenderCover").addEventListener("click", renderCover);
-  document.getElementById("canvasFormat").addEventListener("change", renderCover);
-  document.getElementById("coverTheme").addEventListener("change", renderCover);
-  document.getElementById("btnDownloadCover").addEventListener("click", function() {
-    var fmt = document.getElementById("canvasFormat").value;
-    downloadCanvas("mainCanvas", fmt === "cover" ? "cover-1200x675.png" : "card-1080x1350.png");
-  });
+document.getElementById("btnRenderCover").addEventListener("click", renderCover);
+document.getElementById("canvasFormat").addEventListener("change", renderCover);
+document.getElementById("coverTheme").addEventListener("change", renderCover);
+document.getElementById("btnDownloadCover").addEventListener("click", function() {
+  var fmt = document.getElementById("canvasFormat").value;
+  downloadCanvas("mainCanvas", fmt === "cover" ? "cover-1200x675.png" : "card-1080x1350.png");
+});
 
-  document.getElementById("btnRenderAvatar").addEventListener("click", renderAvatar);
-  document.getElementById("btnDownloadAvatar").addEventListener("click", function() {
-    downloadCanvas("avatarCanvas", "avatar-800x800.png");
-  });
+document.getElementById("btnRenderAvatar").addEventListener("click", renderAvatar);
+document.getElementById("btnDownloadAvatar").addEventListener("click", function() {
+  downloadCanvas("avatarCanvas", "avatar-800x800.png");
+});
 
-  var starterItems = [
-    {
-      title: "1. Описание канала",
-      text: "Понятным языком о законах Госдумы, пенсиях, пособиях и льготах по всей России. Разбираем новые постановления, публикуем пошаговые памятки и проверяем, какие выплаты положены гражданам РФ."
-    },
-    {
-      title: "2. Закреплённый пост",
-      text: "Добро пожаловать на канал «Законы и выплаты РФ»!
+var starterItems = [
+  {
+    title: "1. Описание канала",
+    text: "Понятным языком о законах Госдумы, пенсиях, пособиях и льготах по всей России. Разбираем новые постановления, публикуем пошаговые памятки и проверяем, какие выплаты положены гражданам РФ."
+  },
+  {
+    title: "2. Закреплённый пост",
+    text: "Добро пожаловать на канал «Законы и выплаты РФ»!
 
 Здесь каждый день выходят разборы решений Госдумы и Правительства России:
 — Индексация пенсий и доплаты;
@@ -818,67 +810,60 @@ function initApp() {
 — Субсидии на ЖКХ и налоговые вычеты.
 
 Подписывайтесь и пишите в комментариях, какие темы разобрать!"
-    },
-    {
-      title: "3. Статья №1: 5 выплат РФ",
-      text: "5 федеральных выплат и льгот, о которых многие забывают
+  },
+  {
+    title: "3. Статья №1: 5 выплат РФ",
+    text: "5 федеральных выплат и льгот, о которых многие забывают
 
 1. Субсидия на оплату ЖКУ при высоких расходах на коммуналку.
 2. Перерасчёт пенсии за советский стаж или иждивенцев.
 3. Налоговый вычет за лечение, лекарства и спорт.
 4. Доплаты ветеранам труда и донорам.
 5. Компенсация взносов на капремонт после 70 и 80 лет."
-    }
-  ];
-
-  var sWrap = document.getElementById("starterContainer");
-  for (var s = 0; s < starterItems.length; s++) {
-    (function(item) {
-      var box = document.createElement("div");
-      box.className = "starter-box";
-      var h4 = document.createElement("h4");
-      h4.textContent = item.title;
-      var pre = document.createElement("pre");
-      pre.textContent = item.text;
-      var btn = document.createElement("button");
-      btn.type = "button";
-      btn.className = "btn btn-sm btn-secondary";
-      btn.textContent = "📋 Копировать";
-      btn.addEventListener("click", function() { copyText(item.text); });
-      box.appendChild(h4);
-      box.appendChild(pre);
-      box.appendChild(btn);
-      sWrap.appendChild(box);
-    })(starterItems[s]);
   }
+];
 
-  var cfg = getSettings();
-  document.getElementById("linkDzen").value = cfg.dzen;
-  document.getElementById("linkPikabu").value = cfg.pikabu;
-  document.getElementById("linkMail").value = cfg.mail;
-  document.getElementById("pikabuTags").value = cfg.tags;
-
-  document.getElementById("btnSaveSettings").addEventListener("click", function() {
-    var obj = {
-      dzen: document.getElementById("linkDzen").value.trim() || defaultSettings.dzen,
-      pikabu: document.getElementById("linkPikabu").value.trim() || defaultSettings.pikabu,
-      mail: document.getElementById("linkMail").value.trim() || defaultSettings.mail,
-      tags: document.getElementById("pikabuTags").value.trim() || defaultSettings.tags
-    };
-    try { localStorage.setItem("ms_v82_cfg", JSON.stringify(obj)); } catch (e) {}
-    showToast("Сохранено!");
-  });
-
-  loadFallbackNews();
-  renderCover();
-  renderAvatar();
+var sWrap = document.getElementById("starterContainer");
+for (var s = 0; s < starterItems.length; s++) {
+  (function(item) {
+    var box = document.createElement("div");
+    box.className = "starter-box";
+    var h4 = document.createElement("h4");
+    h4.textContent = item.title;
+    var pre = document.createElement("pre");
+    pre.textContent = item.text;
+    var btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "btn btn-sm btn-secondary";
+    btn.textContent = "📋 Копировать";
+    btn.addEventListener("click", function() { copyText(item.text); });
+    box.appendChild(h4);
+    box.appendChild(pre);
+    box.appendChild(btn);
+    sWrap.appendChild(box);
+  })(starterItems[s]);
 }
 
-if (document.readyState === "loading") {
-  document.addEventListener("DOMContentLoaded", initApp);
-} else {
-  initApp();
-}
+var cfg = getSettings();
+document.getElementById("linkDzen").value = cfg.dzen;
+document.getElementById("linkPikabu").value = cfg.pikabu;
+document.getElementById("linkMail").value = cfg.mail;
+document.getElementById("pikabuTags").value = cfg.tags;
+
+document.getElementById("btnSaveSettings").addEventListener("click", function() {
+  var obj = {
+    dzen: document.getElementById("linkDzen").value.trim() || defaultSettings.dzen,
+    pikabu: document.getElementById("linkPikabu").value.trim() || defaultSettings.pikabu,
+    mail: document.getElementById("linkMail").value.trim() || defaultSettings.mail,
+    tags: document.getElementById("pikabuTags").value.trim() || defaultSettings.tags
+  };
+  try { window.localStorage.setItem("ms_v84_cfg", JSON.stringify(obj)); } catch (e) {}
+  showToast("Сохранено!");
+});
+
+loadFallbackNews();
+renderCover();
+renderAvatar();
 </script>
 </body>
 </html>
