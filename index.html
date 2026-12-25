@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-  <title>Multi-Studio v9.7 — Госдума и выплаты РФ</title>
+  <title>Multi-Studio v10.0 — Госдума и выплаты РФ</title>
   <style>
     :root {
       --bg: #0f1117;
@@ -187,7 +187,7 @@
 <body>
 
 <header>
-  <h1>Multi-Studio <span class="badge">v9.7</span></h1>
+  <h1>Multi-Studio <span class="badge">v10.0</span></h1>
   <span id="jsStatus" class="status-pill">JS: Старт</span>
 </header>
 
@@ -342,7 +342,6 @@
 
 <div id="toast">Готово!</div>
 
-<!-- Block 1: Core & Status -->
 <script>
 window.onerror = function(m, u, l) {
   var el = document.getElementById("errLog");
@@ -365,7 +364,7 @@ var defaultSettings = {
 
 function msGetSettings() {
   try {
-    var raw = window.localStorage.getItem("ms_v97_cfg");
+    var raw = window.localStorage.getItem("ms_v100_cfg");
     if (!raw) return defaultSettings;
     var p = JSON.parse(raw);
     return {
@@ -417,10 +416,7 @@ function msSwitchTab(name) {
   if (name === "cover" && typeof msRenderCover === "function") msRenderCover();
   if (name === "avatar" && typeof msRenderAvatar === "function") msRenderAvatar();
 }
-</script>
 
-<!-- Block 2: News Feed -->
-<script>
 var fallbackNews = [
   {
     cat: "duma",
@@ -454,9 +450,7 @@ function msTakeNews(idx) {
   var sel = currentNews[idx];
   if (!sel) return;
   document.getElementById("articleTitle").value = sel.title;
-  document.getElementById("sourceText").value = sel.title + "
-
-" + sel.desc;
+  document.getElementById("sourceText").value = sel.title + String.fromCharCode(10, 10) + sel.desc;
   msSwitchTab("rewrite");
   msToast("Перенесено в редактор!");
 }
@@ -564,21 +558,15 @@ function msFetchRss() {
   xhr.send();
 }
 
-msLoadFallback();
-</script>
-
-<!-- Block 3: Rewrite & Editor -->
-<script>
 function msSetPlatform(plat, el) {
   currentPlatform = plat;
   var pills = document.querySelectorAll(".pill");
   for (var k = 0; k < pills.length; k++) pills[k].classList.remove("active");
   if (el) el.classList.add("active");
+  var nl = String.fromCharCode(10);
+  var sep = nl + nl + "---" + nl;
   var cur = document.getElementById("resultText").value.trim();
-  if (cur) msFormatPost(cur.split("
-
----
-")[0]);
+  if (cur) msFormatPost(cur.split(sep)[0]);
 }
 
 var synPairs = [
@@ -605,24 +593,17 @@ function msSynonymize(text) {
 }
 
 function msFormatPost(body) {
+  var nl = String.fromCharCode(10);
   var title = document.getElementById("articleTitle").value.trim();
   var st = msGetSettings();
-  var out = title ? (title + "
-
-") : "";
-  out += body.trim() + "
-
-Что важно сделать:
-1. Проверить статус начислений на Госуслугах или в СФР.
-2. Убедиться, что реквизиты карты «Мир» актуальны.
-
----
-";
+  var out = title ? (title + nl + nl) : "";
+  out += body.trim() + nl + nl + "Что важно сделать:" + nl +
+    "1. Проверить статус начислений на Госуслугах или в СФР." + nl +
+    "2. Убедиться, что реквизиты карты «Мир» актуальны." + nl + nl + "---" + nl;
   if (currentPlatform === "dzen") {
     out += "Подписывайтесь на канал «Законы и выплаты РФ»: " + st.dzen;
   } else if (currentPlatform === "pikabu") {
-    out += "Разборы законов Госдумы и выплат РФ: " + st.pikabu + "
-Теги: " + st.tags;
+    out += "Разборы законов Госдумы и выплат РФ: " + st.pikabu + nl + "Теги: " + st.tags;
   } else {
     out += "Другие памятки по законам РФ: " + st.mail;
   }
@@ -670,13 +651,10 @@ function msSendToCover() {
   msSwitchTab("cover");
   msToast("Передано в обложку!");
 }
-</script>
 
-<!-- Block 4: Canvas Covers & Avatar -->
-<script>
 function msWrapText(ctx, text, x, y, maxW, lh, maxL) {
-  var pars = text.split("
-");
+  var nl = String.fromCharCode(10);
+  var pars = text.split(nl);
   var cy = y, count = 0;
   for (var p = 0; p < pars.length; p++) {
     var words = pars[p].split(" ");
@@ -824,12 +802,7 @@ function msDownloadAvatar() {
   msDownloadDataUrl(c.toDataURL("image/png"), "avatar-800x800.png");
 }
 
-msRenderCover();
-msRenderAvatar();
-</script>
-
-<!-- Block 5: Starter & Settings -->
-<script>
+var nlChar = String.fromCharCode(10);
 var starterItems = [
   {
     title: "1. Описание канала",
@@ -837,24 +810,21 @@ var starterItems = [
   },
   {
     title: "2. Закреплённый пост",
-    text: "Добро пожаловать на канал «Законы и выплаты РФ»!
-
-Здесь каждый день выходят разборы решений Госдумы и Правительства России:
-— Индексация пенсий и доплаты;
-— Детские пособия и маткапитал;
-— Субсидии на ЖКХ и налоговые вычеты.
-
-Подписывайтесь и пишите в комментариях, какие темы разобрать!"
+    text: "Добро пожаловать на канал «Законы и выплаты РФ»!" + nlChar + nlChar +
+      "Здесь каждый день выходят разборы решений Госдумы и Правительства России:" + nlChar +
+      "— Индексация пенсий и доплаты;" + nlChar +
+      "— Детские пособия и маткапитал;" + nlChar +
+      "— Субсидии на ЖКХ и налоговые вычеты." + nlChar + nlChar +
+      "Подписывайтесь и пишите в комментариях, какие темы разобрать!"
   },
   {
     title: "3. Статья №1: 5 выплат РФ",
-    text: "5 федеральных выплат и льгот, о которых многие забывают
-
-1. Субсидия на оплату ЖКУ при высоких расходах на коммуналку.
-2. Перерасчёт пенсии за советский стаж или иждивенцев.
-3. Налоговый вычет за лечение, лекарства и спорт.
-4. Доплаты ветеранам труда и донорам.
-5. Компенсация взносов на капремонт после 70 и 80 лет."
+    text: "5 федеральных выплат и льгот, о которых многие забывают" + nlChar + nlChar +
+      "1. Субсидия на оплату ЖКУ при высоких расходах на коммуналку." + nlChar +
+      "2. Перерасчёт пенсии за советский стаж или иждивенцев." + nlChar +
+      "3. Налоговый вычет за лечение, лекарства и спорт." + nlChar +
+      "4. Доплаты ветеранам труда и донорам." + nlChar +
+      "5. Компенсация взносов на капремонт после 70 и 80 лет."
   }
 ];
 
@@ -894,7 +864,7 @@ function msSaveSettings() {
     mail: document.getElementById("linkMail").value.trim() || defaultSettings.mail,
     tags: document.getElementById("pikabuTags").value.trim() || defaultSettings.tags
   };
-  try { window.localStorage.setItem("ms_v97_cfg", JSON.stringify(obj)); } catch (e) {}
+  try { window.localStorage.setItem("ms_v100_cfg", JSON.stringify(obj)); } catch (e) {}
   msToast("Сохранено!");
 }
 
@@ -903,6 +873,10 @@ document.getElementById("linkDzen").value = cfg.dzen;
 document.getElementById("linkPikabu").value = cfg.pikabu;
 document.getElementById("linkMail").value = cfg.mail;
 document.getElementById("pikabuTags").value = cfg.tags;
+
+msLoadFallback();
+msRenderCover();
+msRenderAvatar();
 msRenderStarter();
 </script>
 </body>
