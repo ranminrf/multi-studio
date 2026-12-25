@@ -1,1 +1,1214 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Мульти-Студия v7: Дзен, Пикабу и Mail.ru</title>
+<style>
+  :root {
+    --bg: #121212;
+    --card: #1e1e1e;
+    --border: #333333;
+    --text: #f3f3f3;
+    --muted: #9e9e9e;
+    --accent: #ff4500;
+    --green: #2ea043;
+    --blue: #2f81f7;
+    --gold: #f5a623;
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  body {
+    margin: 0;
+    padding: 14px;
+    background: var(--bg);
+    color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    line-height: 1.5;
+  }
+  .container { max-width: 680px; margin: 0 auto; padding-bottom: 50px; }
+  header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 14px;
+    padding-bottom: 10px;
+    border-bottom: 1px solid var(--border);
+  }
+  h1 { font-size: 1.12rem; margin: 0; font-weight: 700; }
+  .badge {
+    background: rgba(46, 160, 67, 0.2);
+    color: #3fb950;
+    padding: 4px 10px;
+    border-radius: 20px;
+    font-size: 0.74rem;
+    font-weight: 600;
+  }
+  .tabs {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 5px;
+    margin-bottom: 14px;
+  }
+  .tab {
+    background: var(--card);
+    border: 1px solid var(--border);
+    color: var(--muted);
+    padding: 10px 2px;
+    border-radius: 10px;
+    font-size: 0.78rem;
+    font-weight: 600;
+    cursor: pointer;
+    text-align: center;
+  }
+  .tab.active {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: #fff;
+  }
+  .panel { display: none; }
+  .panel.active { display: block; }
+  .card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 14px;
+    margin-bottom: 12px;
+  }
+  .card-title {
+    font-weight: 700;
+    font-size: 0.98rem;
+    margin-bottom: 8px;
+    color: #fff;
+  }
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    width: 100%;
+    padding: 11px 14px;
+    border: none;
+    border-radius: 10px;
+    font-size: 0.9rem;
+    font-weight: 600;
+    cursor: pointer;
+    color: #fff;
+    background: var(--accent);
+    margin-top: 8px;
+    text-decoration: none;
+  }
+  .btn:active { opacity: 0.85; }
+  .btn:disabled { opacity: 0.5; cursor: not-allowed; }
+  .btn-secondary { background: #2c2c2c; border: 1px solid var(--border); }
+  .btn-green { background: var(--green); }
+  .btn-blue { background: var(--blue); }
+  .btn-pikabu { background: #4caf50; }
+  .btn-mail { background: #005ff9; }
+  .btn-sm { padding: 8px 10px; font-size: 0.82rem; width: auto; margin-top: 0; }
+  label {
+    display: block;
+    font-size: 0.83rem;
+    color: var(--muted);
+    margin: 10px 0 6px;
+  }
+  input, textarea, select {
+    width: 100%;
+    background: #141414;
+    border: 1px solid var(--border);
+    color: var(--text);
+    padding: 10px 12px;
+    border-radius: 8px;
+    font-size: 0.93rem;
+    font-family: inherit;
+  }
+  textarea { min-height: 110px; resize: vertical; }
+  .news-item {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 14px;
+    margin-bottom: 10px;
+  }
+  .news-meta {
+    display: flex;
+    justify-content: space-between;
+    font-size: 0.74rem;
+    color: var(--muted);
+    margin-bottom: 6px;
+  }
+  .news-title { font-weight: 600; font-size: 0.95rem; margin-bottom: 6px; }
+  .news-desc { font-size: 0.83rem; color: #cccccc; margin-bottom: 10px; }
+  .news-actions { display: flex; gap: 8px; }
+  canvas {
+    width: 100%;
+    height: auto;
+    border-radius: 10px;
+    border: 1px solid var(--border);
+    background: #000;
+    display: block;
+    margin-top: 10px;
+  }
+  canvas.avatar-preview {
+    max-width: 220px;
+    margin: 12px auto;
+    border-radius: 50%;
+  }
+  .row { display: flex; gap: 8px; align-items: center; }
+  .row > * { flex: 1; }
+  .grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 6px; margin-top: 8px; }
+  .status {
+    text-align: center;
+    padding: 16px;
+    color: var(--muted);
+    font-size: 0.9rem;
+  }
+  .toast {
+    position: fixed;
+    bottom: 20px;
+    left: 50%;
+    transform: translateX(-50%);
+    background: #323232;
+    color: #fff;
+    padding: 10px 18px;
+    border-radius: 24px;
+    font-size: 0.9rem;
+    box-shadow: 0 4px 14px rgba(0,0,0,0.5);
+    z-index: 999;
+    display: none;
+  }
+  .hint { font-size: 0.81rem; color: var(--muted); margin-top: 6px; line-height: 1.45; }
+  .pack-box {
+    background: #141414;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 10px;
+    font-size: 0.85rem;
+    color: #e4e4e4;
+    white-space: pre-wrap;
+    margin-top: 6px;
+  }
+  .step-num {
+    display: inline-block;
+    background: var(--accent);
+    color: #fff;
+    width: 22px;
+    height: 22px;
+    line-height: 22px;
+    text-align: center;
+    border-radius: 50%;
+    font-size: 0.78rem;
+    font-weight: 700;
+    margin-right: 6px;
+  }
+  .starter-item {
+    border-top: 1px solid var(--border);
+    padding-top: 10px;
+    margin-top: 10px;
+  }
+  .starter-item:first-child { border-top: none; padding-top: 0; margin-top: 0; }
+</style>
+</head>
+<body>
+<div class="container">
+  <header>
+    <h1>Студия: Дзен + Пикабу + Mail</h1>
+    <span class="badge">v7.0 Проверено</span>
+  </header>
 
+  <div class="tabs">
+    <button class="tab active" onclick="switchTab('feed')">1. Лента</button>
+    <button class="tab" onclick="switchTab('editor')">2. Статья</button>
+    <button class="tab" onclick="switchTab('channel')">3. Запуск</button>
+    <button class="tab" onclick="switchTab('guide')">4. Деньги</button>
+  </div>
+
+  <!-- ВКЛАДКА 1: ЛЕНТА НОВОСТЕЙ -->
+  <div id="panel-feed" class="panel active">
+    <div class="card">
+      <div class="row">
+        <select id="feedSource" onchange="loadNews()">
+          <option value="all">Все законы и выплаты РФ</option>
+          <option value="mail">Новости Mail.ru (Финансы и Законы)</option>
+          <option value="pensions">Пенсии, пособия, Соцфонд</option>
+          <option value="laws">Налоги, самозанятые, ЖКХ</option>
+          <option value="ural">Урал и Челябинская область</option>
+        </select>
+        <button class="btn btn-sm" style="flex:0 0 auto;" onclick="loadNews()">Обновить</button>
+      </div>
+      <div class="hint">Нажмите «Взять и переписать» на любой новости — она сама перейдёт в редактор, перепишется и обновит обложку.</div>
+    </div>
+    <div id="newsList">
+      <div class="status">Загрузка свежих новостей...</div>
+    </div>
+  </div>
+
+  <!-- ВКЛАДКА 2: РЕДАКТОР И КАРТОЧКИ -->
+  <div id="panel-editor" class="panel">
+    <div class="card">
+      <label>Исходная новость (из ленты или вставьте свою)</label>
+      <input type="text" id="rawTitle" placeholder="Заголовок новости...">
+      <textarea id="rawText" placeholder="Вставьте текст новости или выберите из вкладки «1. Лента»..." style="margin-top:8px;"></textarea>
+      
+      <label>Стиль подачи под площадку</label>
+      <select id="platformTone">
+        <option value="universal">Универсальный (Дзен + Mail + Пикабу)</option>
+        <option value="dzen">Для Дзена и Mail (понятный разбор для 40+)</option>
+        <option value="pikabu">Для Пикабу (живой разбор + факты + дискуссия)</option>
+      </select>
+      <button class="btn" id="btnRewrite" onclick="generateArticle()">Сделать рерайт бесплатно (без API)</button>
+      <div class="hint">Использует бесплатный шлюз нейросети + встроенный синонимайзер с авто-вёрсткой абзацев.</div>
+    </div>
+
+    <div class="card">
+      <label>Готовый заголовок (сразу обновляет текст на картинке)</label>
+      <input type="text" id="dzenTitle" oninput="renderVisuals()" placeholder="Заголовок статьи...">
+      
+      <label>Готовый текст статьи (основной блок)</label>
+      <textarea id="dzenBody" style="min-height: 200px;" oninput="renderVisuals()" placeholder="Здесь появится готовая статья..."></textarea>
+      
+      <div class="row">
+        <button class="btn btn-secondary" onclick="copyText('dzenTitle', 'Заголовок скопирован!')">Копировать заголовок</button>
+        <button class="btn btn-secondary" onclick="copyForPlatform('clean')">Чистый текст</button>
+      </div>
+
+      <label style="margin-top:12px;">Скопировать с нужной ссылкой и тегами и открыть редактор:</label>
+      <div class="grid-3">
+        <button class="btn btn-sm" style="background:#ff4500;" onclick="copyAndGo('dzen')">1. В Дзен</button>
+        <button class="btn btn-sm btn-pikabu" onclick="copyAndGo('pikabu')">2. На Пикабу</button>
+        <button class="btn btn-sm btn-mail" onclick="copyAndGo('mail')">3. В Mail</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <label>Визуал для поста (Обложка 1200×675 или Карточка 1080×1350)</label>
+      <div class="row">
+        <select id="visualMode" onchange="renderVisuals()">
+          <option value="cover">Обложка 1200×675 (Дзен / Mail)</option>
+          <option value="card">Карточка-памятка 1080×1350 (Пикабу)</option>
+        </select>
+        <select id="coverTheme" onchange="renderVisuals()">
+          <option value="red">Срочно / Важно (Красный)</option>
+          <option value="blue">Официально / Закон (Синий)</option>
+          <option value="green">Деньги / Выплаты (Изумруд)</option>
+          <option value="dark">Строгий тёмный (Золото)</option>
+        </select>
+      </div>
+      <div class="row" style="margin-top:8px;">
+        <input type="text" id="coverBadge" value="ЗАКОНЫ И ВЫПЛАТЫ РФ" oninput="renderVisuals()" placeholder="Плашка сверху">
+        <input type="file" id="bgUpload" accept="image/*" onchange="handleBgUpload(event)">
+      </div>
+      
+      <canvas id="coverCanvas" width="1200" height="675"></canvas>
+      <button class="btn btn-blue" onclick="downloadCanvas('coverCanvas', 'post-visual-')">Скачать картинку (JPG)</button>
+    </div>
+  </div>
+
+  <!-- ВКЛАДКА 3: ЗАПУСК ПОД КЛЮЧ -->
+  <div id="panel-channel" class="panel">
+    <div class="card">
+      <div class="card-title"><span class="step-num">1</span>Аватар канала / профиля (800×800)</div>
+      <div class="row">
+        <input type="text" id="avTop" value="ЗАКОНЫ" oninput="drawAvatar()">
+        <input type="text" id="avBottom" value="И ВЫПЛАТЫ" oninput="drawAvatar()">
+      </div>
+      <div class="row" style="margin-top:8px;">
+        <select id="avTheme" onchange="drawAvatar()">
+          <option value="blue">Синий + Золото</option>
+          <option value="green">Изумруд + Белый</option>
+          <option value="red">Красный + Белый</option>
+          <option value="dark">Графит + Золото</option>
+        </select>
+        <input type="text" id="avBadge" value="РФ 2026" oninput="drawAvatar()">
+      </div>
+      <canvas id="avatarCanvas" class="avatar-preview" width="800" height="800"></canvas>
+      <button class="btn btn-blue" onclick="downloadCanvas('avatarCanvas', 'avatar-')">Скачать аватар (JPG)</button>
+    </div>
+
+    <div class="card">
+      <div class="card-title"><span class="step-num">2</span>Ваши ссылки для авто-подстановки в посты</div>
+      <div class="hint">Сохраните сюда ссылки на созданные каналы — они будут сами подставляться в хвост статей.</div>
+      <label>Ссылка на ваш канал в Дзене</label>
+      <input type="url" id="linkDzen" placeholder="https://dzen.ru/id/..." oninput="saveLinks()">
+      <label>Ссылка на ваш профиль на Пикабу</label>
+      <input type="url" id="linkPikabu" placeholder="https://pikabu.ru/@..." oninput="saveLinks()">
+      <label>Ссылка на ваш канал в Mail / Пульс</label>
+      <input type="url" id="linkMail" placeholder="https://pulse.mail.ru/source/..." oninput="saveLinks()">
+    </div>
+
+    <div class="card">
+      <div class="card-title"><span class="step-num">3</span>Единое оформление и закреплённый комментарий</div>
+      <label>Название канала / никнейм</label>
+      <div class="pack-box" id="chName">Право и Выплаты РФ: просто о главном</div>
+      <button class="btn btn-secondary btn-sm" style="margin-top:6px; width:100%;" onclick="copyBox('chName', 'Название скопировано!')">Скопировать название</button>
+
+      <label>Описание профиля</label>
+      <div class="pack-box" id="chDesc">Простым языком разбираем новые законы РФ, пенсии, пособия, налоговые вычеты и правила ЖКХ. Без сложных терминов и воды: кому положено, сколько заплатят и куда подавать заявление. Подписывайтесь, чтобы не упустить свои выплаты!</div>
+      <button class="btn btn-secondary btn-sm" style="margin-top:6px; width:100%;" onclick="copyBox('chDesc', 'Описание скопировано!')">Скопировать описание</button>
+
+      <label>Закреплённый пост-знакомство</label>
+      <div class="pack-box" id="chPin">Добро пожаловать! Здесь мы переводим законы с чиновничьего языка на человеческий.
+
+Каждый день в России принимают десятки поправок: меняются правила расчёта пенсий, появляются новые пособия для семей, индексируются льготы и меняются тарифы ЖКХ. Разобраться в официальных документах без юриста бывает непросто.
+
+О чём вы будете узнавать здесь:
+— Какие выплаты и льготы вам положены по закону и как их оформить через Госуслуги.
+— Что изменится в платежах за коммуналку, налогах и штрафах с 1-го числа каждого месяца.
+— Пошаговые инструкции: какие справки собрать и куда обратиться, если в выплате отказали.
+
+Напишите в комментариях, какая тема для вас сейчас важнее всего (пенсии, детские пособия, ЖКХ или налоги) — разберём её в ближайших постах!</div>
+      <button class="btn btn-green btn-sm" style="margin-top:6px; width:100%;" onclick="copyBox('chPin', 'Пост-знакомство скопирован!')">Скопировать пост-знакомство</button>
+
+      <label>Шаблон первого комментария от автора (для роста подписчиков)</label>
+      <div class="pack-box" id="chComment">Спасибо, что дочитали до конца! Если разбор был полезен — поставьте лайк и подпишитесь на канал, чтобы новые статьи о выплатах и законах не терялись в ленте. А какие вопросы по этой теме остались у вас? Пишите ниже, разберём!</div>
+      <button class="btn btn-secondary btn-sm" style="margin-top:6px; width:100%;" onclick="copyBox('chComment', 'Комментарий скопирован!')">Скопировать комментарий</button>
+    </div>
+
+    <div class="card">
+      <div class="card-title"><span class="step-num">4</span>3 готовые стартовые статьи для запуска</div>
+      <div class="starter-item">
+        <div class="news-title">Статья №1: Какие выплаты и льготы можно оформить через Госуслуги за 10 минут</div>
+        <button class="btn btn-sm" style="margin-top:6px;" onclick="loadStarter(0)">Загрузить в редактор</button>
+      </div>
+
+      <div class="starter-item">
+        <div class="news-title">Статья №2: Как законно платить меньше за ЖКХ: кому положена субсидия на коммуналку</div>
+        <button class="btn btn-sm" style="margin-top:6px;" onclick="loadStarter(1)">Загрузить в редактор</button>
+      </div>
+
+      <div class="starter-item">
+        <div class="news-title">Статья №3: Налоговые вычеты, о которых многие забывают: как вернуть деньги от государства</div>
+        <button class="btn btn-sm" style="margin-top:6px;" onclick="loadStarter(2)">Загрузить в редактор</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ВКЛАДКА 4: МОНЕТИЗАЦИЯ -->
+  <div id="panel-guide" class="panel">
+    <div class="card">
+      <div class="card-title">Пошаговая схема заработка (Самозанятый)</div>
+      <div class="hint" style="color:#ddd; line-height:1.6;">
+        <b>1. Связка Дзен + Mail.ru:</b><br>
+        Пульс Mail.ru объединена с Дзеном, поэтому публикации из Дзена попадают в общие рекомендации экосистемы VK и Новости Mail.ru. Монетизация в Дзене открывается после набора <b>30 часов просмотра от подписчиков за 30 дней</b>.<br><br>
+        <b>2. Вывод денег без ИП:</b><br>
+        При подключении монетизации выберите статус <b>«Самозанятый»</b> (приложение «Мой налог»). Дзен сам формирует чеки и удерживает налог 6%, вывод средств доступен на карту любого банка РФ.<br><br>
+        <b>3. Пикабу как источник трафика и донатов:</b><br>
+        Сначала публикуйте статью в Дзене, а через 15–20 минут выкладывайте её на Пикабу вместе с карточкой-памяткой (1080×1350). В конце поста автоматически подставится ссылка на ваш Дзен-канал, что ускорит набор первых подписчиков.
+      </div>
+    </div>
+  </div>
+</div>
+
+<div id="toast" class="toast">Скопировано!</div>
+
+<script>
+  let bgImage = null;
+  let currentTags = "Законы, Выплаты, Пособия, Новости РФ, Финансы";
+  let loadedNewsCache = [];
+
+  const STARTER_ARTICLES = [
+    {
+      title: "Какие выплаты и льготы можно оформить через Госуслуги за 10 минут",
+      badge: "ПОЛЕЗНАЯ ИНСТРУКЦИЯ",
+      theme: "green",
+      tags: "Законы, Выплаты, Пособия, Госуслуги, Льготы, Соцфонд",
+      body: "Многие россияне годами не получают положенные им деньги от государства только потому, что не знают о праве на выплату или боятся очередей в МФЦ. Сегодня большинство пособий и компенсаций оформляется онлайн за пару кликов.
+
+Какие меры поддержки стоит проверить в личном кабинете:
+— Субсидии на оплату ЖКУ, если расходы на коммуналку превышают допустимую долю в доходе семьи (в среднем по стране это 22%, но в ряде регионов порог ниже).
+— Единое пособие для семей с детьми и беременных женщин.
+— Компенсации по уходу за пожилыми людьми старше 80 лет и инвалидами I группы.
+— Региональные доплаты ветеранам труда, многодетным и малоимущим гражданам.
+
+Как проверить свои права прямо сейчас:
+1. Зайдите на портал Госуслуг и откройте раздел «Пособия, пенсии, льготы».
+2. Проверьте вкладку «Уведомления» — Социальный фонд часто сам присылает сообщения о проактивных выплатах, которые назначаются без сбора бумажных справок.
+3. Подайте электронное заявление: ведомства сами запросят данные о доходах и составе семьи через межведомственный обмен.
+
+А вы уже проверяли свои льготы на Госуслугах в этом году? Поделитесь опытом в комментариях!"
+    },
+    {
+      title: "Как законно платить меньше за ЖКХ: кому положена субсидия на коммуналку",
+      badge: "ЛЬГОТЫ ЖКХ",
+      theme: "blue",
+      tags: "ЖКХ, Субсидии, Коммуналка, Законы, Экономия, Льготы",
+      body: "Суммы в квитанциях за отопление, свет и воду регулярно растут, но государство предусмотрело механизм защиты для граждан с невысокими доходами. Если платежи за квартиру съедают значительную часть бюджета, вы имеете право на адресную субсидию.
+
+Кто может претендовать на помощь:
+— Собственники жилья и наниматели по договору соцнайма.
+— Пенсионеры, семьи с детьми и одиноко проживающие граждане, у которых траты на коммуналку в пределах норматива площади превышают региональный стандарт (обычно 22% от совокупного дохода семьи).
+— Важное условие: на момент подачи заявления не должно быть непогашенной судебной задолженности за ЖКУ.
+
+На какой срок назначается выплата:
+Субсидия оформляется сразу на 6 месяцев и перечисляется напрямую на вашу банковскую карту или счёт, с которого вы оплачиваете квитанции. Через полгода право можно продлить.
+
+Подать заявление проще всего через портал Госуслуг или в ближайшем МФЦ — потребуются только паспорт, данные о прописанных в квартире и реквизиты счёта.
+
+Знакомы ли вы с этой мерой поддержки или считаете, что оформить её слишком сложно? Напишите в комментариях."
+    },
+    {
+      title: "Налоговые вычеты, о которых многие забывают: как вернуть деньги от государства",
+      badge: "НАЛОГИ И ДЕНЬГИ",
+      theme: "dark",
+      tags: "Налоги, Налоговый вычет, НДФЛ, Финансы, Законы, Деньги",
+      body: "Если вы официально работаете и платите налог на доходы физических лиц (НДФЛ), государство позволяет вернуть часть уплаченных налогов за социально значимые расходы. Причём сделать это можно сразу за три последних года.
+
+За что можно вернуть деньги:
+— Лечение и покупка лекарств по рецепту врача (как для себя, так и для супруга, родителей или детей).
+— Платные медицинские анализы, стоматология и обследования в лицензированных клиниках.
+— Обучение в автошколе, вузе, на курсах повышения квалификации или оплата кружков и секций для ребёнка.
+— Покупка квартиры или уплата процентов по ипотеке.
+— Занятия спортом и покупка абонемента в фитнес-клуб из официального перечня Минспорта.
+
+Что изменилось в оформлении:
+Сейчас для большинства социальных вычетов не нужно собирать кипу чеков и договоров — достаточно попросить в клинике или учебном центре единую справку об оплате услуг для налоговой, а декларацию 3-НДФЛ заполнить в личном кабинете налогоплательщика за 15 минут.
+
+Каким налоговым вычетом вы уже пользовались, а о каком узнали впервые? Обсудим в комментариях!"
+    }
+  ];
+
+  const RSS_FEEDS = {
+    all: [
+      { url: 'https://rg.ru/xml/index.xml', name: 'Российская газета' },
+      { url: 'https://www.pnp.ru/rss/index.xml', name: 'Парламентская газета' },
+      { url: 'https://news.mail.ru/rss/economics/', name: 'Новости Mail.ru' }
+    ],
+    mail: [
+      { url: 'https://news.mail.ru/rss/economics/', name: 'Новости Mail.ru (Экономика)' },
+      { url: 'https://news.mail.ru/rss/society/', name: 'Новости Mail.ru (Общество)' }
+    ],
+    pensions: [
+      { url: 'https://www.pnp.ru/rss/index.xml', name: 'Парламентская газета' },
+      { url: 'https://rg.ru/xml/index.xml', name: 'Российская газета' }
+    ],
+    laws: [
+      { url: 'https://rg.ru/xml/index.xml', name: 'Российская газета' },
+      { url: 'https://news.mail.ru/rss/economics/', name: 'Новости Mail.ru' }
+    ],
+    ural: [
+      { url: 'https://ura.news/rss', name: 'URA.RU' },
+      { url: 'https://www.1obl.ru/rss/', name: 'Первый областной (Челябинск)' }
+    ]
+  };
+
+  const CATEGORY_FILTERS = {
+    all: /(пенси|выплат|пособи|закон|госдум|налог|льгот|индексац|жкх|тариф|мрот|маткапитал|самозанят|штраф|соцфонд|правительств|рубл|деньг)/i,
+    mail: /(пенси|выплат|пособи|закон|налог|льгот|индексац|жкх|тариф|мрот|маткапитал|самозанят|штраф|соцфонд|банк|рубл)/i,
+    pensions: /(пенси|выплат|пособи|льгот|индексац|маткапитал|соцфонд|стаж|инвалид|ветеран)/i,
+    laws: /(налог|самозанят|жкх|тариф|штраф|закон|госдум|кодекс|пошлин|имуществ|квартир)/i,
+    ural: /(выплат|пособи|пенси|закон|льгот|жкх|тариф|челябинск|урал|субсид|налог|мрот)/i
+  };
+
+  // Безопасная отрисовка скруглённого прямоугольника для всех мобильных браузеров
+  function drawRoundRect(ctx, x, y, w, h, r) {
+    if (w < 2 * r) r = w / 2;
+    if (h < 2 * r) r = h / 2;
+    ctx.beginPath();
+    ctx.moveTo(x + r, y);
+    ctx.arcTo(x + w, y, x + w, y + h, r);
+    ctx.arcTo(x + w, y + h, x, y + h, r);
+    ctx.arcTo(x, y + h, x, y, r);
+    ctx.arcTo(x, y, x + w, y, r);
+    ctx.closePath();
+  }
+
+  window.onload = () => {
+    document.getElementById('linkDzen').value = localStorage.getItem('link_dzen') || '';
+    document.getElementById('linkPikabu').value = localStorage.getItem('link_pikabu') || '';
+    document.getElementById('linkMail').value = localStorage.getItem('link_mail') || '';
+
+    renderVisuals();
+    drawAvatar();
+    loadNews();
+  };
+
+  function saveLinks() {
+    localStorage.setItem('link_dzen', document.getElementById('linkDzen').value.trim());
+    localStorage.setItem('link_pikabu', document.getElementById('linkPikabu').value.trim());
+    localStorage.setItem('link_mail', document.getElementById('linkMail').value.trim());
+  }
+
+  function showToast(msg) {
+    const t = document.getElementById('toast');
+    t.textContent = msg;
+    t.style.display = 'block';
+    setTimeout(() => { t.style.display = 'none'; }, 2400);
+  }
+
+  function switchTab(tab) {
+    const names = ['feed', 'editor', 'channel', 'guide'];
+    document.querySelectorAll('.tab').forEach((el, i) => {
+      el.classList.toggle('active', names[i] === tab);
+    });
+    document.querySelectorAll('.panel').forEach(el => el.classList.remove('active'));
+    document.getElementById('panel-' + tab).classList.add('active');
+    if (tab === 'editor') renderVisuals();
+    if (tab === 'channel') drawAvatar();
+  }
+
+  function loadStarter(index) {
+    const art = STARTER_ARTICLES[index];
+    document.getElementById('dzenTitle').value = art.title;
+    document.getElementById('dzenBody').value = art.body;
+    document.getElementById('coverBadge').value = art.badge;
+    document.getElementById('coverTheme').value = art.theme;
+    currentTags = art.tags;
+    switchTab('editor');
+    renderVisuals();
+    showToast('Стартовая статья готова к публикации!');
+  }
+
+  function copyFallback(text) {
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).catch(() => {
+        legacyCopy(text);
+      });
+    } else {
+      legacyCopy(text);
+    }
+  }
+
+  function legacyCopy(text) {
+    const ta = document.createElement('textarea');
+    ta.value = text;
+    ta.style.position = 'fixed';
+    ta.style.left = '-9999px';
+    document.body.appendChild(ta);
+    ta.select();
+    document.execCommand('copy');
+    document.body.removeChild(ta);
+  }
+
+  function buildPlatformText(platform) {
+    const body = document.getElementById('dzenBody').value.trim();
+    if (!body) return '';
+
+    const dzenUrl = localStorage.getItem('link_dzen') || '';
+    const pikabuUrl = localStorage.getItem('link_pikabu') || '';
+
+    if (platform === 'clean') return body;
+
+    if (platform === 'dzen') {
+      let footer = '
+
+Подписывайтесь на канал, чтобы не пропустить важные изменения в законах и выплатах!';
+      if (pikabuUrl) footer += `
+Мы также на Пикабу: ${pikabuUrl}`;
+      return body + footer;
+    }
+
+    if (platform === 'pikabu') {
+      let footer = '';
+      if (dzenUrl) {
+        footer += `
+
+Больше подробных разборов законов и инструкций по выплатам в нашем Дзен-канале: ${dzenUrl}`;
+      }
+      footer += `
+
+Теги для Пикабу: ${currentTags}`;
+      return body + footer;
+    }
+
+    if (platform === 'mail') {
+      let footer = '
+
+Подписывайтесь на наш канал, чтобы всегда быть в курсе новых выплат и льгот!';
+      if (dzenUrl) footer += `
+Наш канал в Дзене: ${dzenUrl}`;
+      return body + footer;
+    }
+
+    return body;
+  }
+
+  function copyForPlatform(platform) {
+    const text = buildPlatformText(platform);
+    if (!text) return showToast('Текст статьи пустой');
+    copyFallback(text);
+    showToast('Текст скопирован в буфер!');
+  }
+
+  function copyAndGo(platform) {
+    const text = buildPlatformText(platform);
+    if (!text) return showToast('Сначала выберите или сгенерируйте статью');
+    copyFallback(text);
+
+    const urls = {
+      dzen: 'https://dzen.ru/profile/editor/create',
+      pikabu: 'https://pikabu.ru/add',
+      mail: 'https://pulse.mail.ru'
+    };
+    const names = { dzen: 'Дзен', pikabu: 'Пикабу', mail: 'Mail' };
+
+    showToast(`Текст под ${names[platform]} скопирован! Открываем...`);
+    setTimeout(() => { window.open(urls[platform], '_blank'); }, 500);
+  }
+
+  // Тройной резерв загрузки RSS-лент (rss2json -> allorigins -> codetabs)
+  async function fetchFeedWithFallback(feed) {
+    // 1. Попытка через rss2json
+    try {
+      const res = await fetch(`https://api.rss2json.com/v1/api.json?rss_url=${encodeURIComponent(feed.url)}`);
+      const data = await res.json();
+      if (data.status === 'ok' && data.items && data.items.length > 0) {
+        return data.items.map(item => ({
+          title: (item.title || '').trim(),
+          desc: (item.description || '').replace(/<[^>]*>?/gm, '').trim(),
+          date: item.pubDate ? item.pubDate.slice(0, 16) : 'Сегодня',
+          source: feed.name,
+          link: item.link || ''
+        }));
+      }
+    } catch (e) {}
+
+    // 2. Резерв через XML-прокси allorigins
+    const proxies = [
+      `https://api.allorigins.win/raw?url=${encodeURIComponent(feed.url)}`,
+      `https://api.codetabs.com/v1/proxy?quest=${encodeURIComponent(feed.url)}`
+    ];
+
+    for (const proxyUrl of proxies) {
+      try {
+        const res = await fetch(proxyUrl);
+        if (!res.ok) continue;
+        const xmlText = await res.text();
+        const parser = new DOMParser();
+        const xml = parser.parseFromString(xmlText, 'text/xml');
+        const items = Array.from(xml.querySelectorAll('item'));
+        if (items.length > 0) {
+          return items.map(node => {
+            const title = node.querySelector('title')?.textContent?.trim() || '';
+            const rawDesc = node.querySelector('description')?.textContent || '';
+            const desc = rawDesc.replace(/<[^>]*>?/gm, '').trim();
+            const link = node.querySelector('link')?.textContent?.trim() || '';
+            const pubDate = node.querySelector('pubDate')?.textContent?.slice(0, 16) || 'Сегодня';
+            return { title, desc, date: pubDate, source: feed.name, link };
+          });
+        }
+      } catch (e) {}
+    }
+    return [];
+  }
+
+  async function loadNews() {
+    const list = document.getElementById('newsList');
+    const category = document.getElementById('feedSource').value;
+    list.innerHTML = '<div class="status">Загружаем свежие новости из источников...</div>';
+
+    const regex = CATEGORY_FILTERS[category];
+    let allItems = [];
+
+    for (const feed of RSS_FEEDS[category]) {
+      const items = await fetchFeedWithFallback(feed);
+      items.forEach(item => {
+        if (item.title && regex.test(item.title + ' ' + item.desc)) {
+          allItems.push(item);
+        }
+      });
+    }
+
+    loadedNewsCache = allItems.slice(0, 25);
+
+    if (loadedNewsCache.length === 0) {
+      list.innerHTML = `
+        <div class="card">
+          <div class="news-title">По этой рубрике свежих записей пока нет</div>
+          <div class="news-desc">Выберите «Все законы и выплаты РФ» или возьмите готовые статьи из вкладки «3. Запуск».</div>
+          <button class="btn btn-sm" onclick="loadNews()">Обновить ленту</button>
+        </div>`;
+      return;
+    }
+
+    list.innerHTML = '';
+    loadedNewsCache.forEach((item, idx) => {
+      const div = document.createElement('div');
+      div.className = 'news-item';
+      div.innerHTML = `
+        <div class="news-meta"><span>${item.source}</span><span>${item.date}</span></div>
+        <div class="news-title">${item.title}</div>
+        <div class="news-desc">${item.desc.slice(0, 190)}...</div>
+        <div class="news-actions">
+          <button class="btn btn-sm" onclick="selectNewsByIndex(${idx})">Взять и переписать</button>
+          <a href="${item.link}" target="_blank" class="btn btn-sm btn-secondary" style="text-decoration:none;">Источник</a>
+        </div>
+      `;
+      list.appendChild(div);
+    });
+  }
+
+  function selectNewsByIndex(idx) {
+    const item = loadedNewsCache[idx];
+    if (!item) return;
+    document.getElementById('rawTitle').value = item.title;
+    document.getElementById('rawText').value = `${item.title}
+
+${item.desc}
+
+Источник: ${item.source}`;
+    document.getElementById('dzenTitle').value = item.title;
+    switchTab('editor');
+    generateArticle();
+  }
+
+  function smartLocalRewrite(title, text, tone) {
+    const replacements = [
+      [/в Российской Федерации/gi, 'в России'],
+      [/гражданам РФ/gi, 'россиянам'],
+      [/граждане РФ/gi, 'россияне'],
+      [/денежные средства/gi, 'деньги'],
+      [/денежных средств/gi, 'денег'],
+      [/осуществляется/gi, 'проходит'],
+      [/предусмотрено/gi, 'заложено'],
+      [/в соответствии с/gi, 'по'],
+      [/на территории/gi, 'в'],
+      [/сообщили в/gi, 'подтвердили в'],
+      [/заявили в/gi, 'рассказали в'],
+      [/увеличится на/gi, 'вырастет на'],
+      [/составит/gi, 'будет равна'],
+      [/в настоящее время/gi, 'сейчас'],
+      [/в случае если/gi, 'если'],
+      [/данный/gi, 'этот'],
+      [/данная/gi, 'эта']
+    ];
+
+    let cleanBody = text.replace(/Источник:.*$/gm, '').trim();
+    if (cleanBody.startsWith(title)) {
+      cleanBody = cleanBody.slice(title.length).trim();
+    }
+    replacements.forEach(([reg, rep]) => {
+      cleanBody = cleanBody.replace(reg, rep);
+    });
+
+    // Разбиваем длинный сплошной текст на читаемые абзацы по 2 предложения
+    const sentences = cleanBody.match(/[^.!?]+[.!?]+/g) || [cleanBody];
+    let paragraphs = [];
+    for (let i = 0; i < sentences.length; i += 2) {
+      paragraphs.push(sentences.slice(i, i + 2).join(' ').trim());
+    }
+    const formattedBody = paragraphs.join('
+
+');
+
+    const sourceMatch = text.match(/Источник:\s*(.+)/);
+    const sourceLine = sourceMatch ? `
+
+Официальный источник: ${sourceMatch[1]}.` : '';
+
+    let intro = 'Разбираемся простыми словами, что именно меняется, кого коснутся новые правила и на какие суммы можно рассчитывать.';
+    let outro = 'А как эти изменения коснутся лично вас или вашей семьи? Поделитесь мнением в комментариях!';
+
+    if (tone === 'pikabu') {
+      intro = 'Коротко и по делу разбираем очередное изменение в правилах: без канцелярита и лишней воды смотрим, как это работает на практике.';
+      outro = 'Что думаете по этому поводу — реально рабочая мера или очередная бумажная формальность? Обсудим в комментариях.';
+    } else if (tone === 'dzen') {
+      intro = 'Важная новость для жителей страны: объясняем понятным языком, кому положена поддержка и что нужно сделать, чтобы не упустить своё.';
+      outro = 'Напишите в комментариях, сталкивались ли вы уже с оформлением таких выплат — ваш опыт поможет другим читателям!';
+    }
+
+    const article = `${intro}
+
+Что известно на данный момент:
+${formattedBody}
+
+На что стоит обратить внимание:
+— Уточните, попадает ли ваша ситуация под новые требования и сроки.
+— Проверить доступные льготы и подать обращение быстрее всего через личный кабинет на портале Госуслуг или в ближайшем МФЦ.${sourceLine}
+
+${outro}`;
+
+    const tagMap = [
+      [/пенси/i, 'Пенсии'],
+      [/пособи|выплат/i, 'Выплаты'],
+      [/жкх|тариф|коммунал/i, 'ЖКХ'],
+      [/налог|ндфл|самозанят/i, 'Налоги'],
+      [/льгот/i, 'Льготы'],
+      [/челябинск|урал/i, 'Урал'],
+      [/соцфонд/i, 'Соцфонд'],
+      [/дети|маткапитал|семь/i, 'Семья и дети']
+    ];
+    let detected = ['Законы', 'Новости РФ'];
+    tagMap.forEach(([reg, tag]) => {
+      if (reg.test(title + ' ' + text) && detected.length < 6) detected.push(tag);
+    });
+    currentTags = detected.join(', ');
+
+    return { newTitle: title, newBody: article };
+  }
+
+  async function generateArticle() {
+    const title = document.getElementById('rawTitle').value.trim();
+    const text = document.getElementById('rawText').value.trim();
+    const tone = document.getElementById('platformTone').value;
+
+    if (!text && !title) {
+      showToast('Сначала выберите или вставьте новость');
+      return;
+    }
+
+    const btn = document.getElementById('btnRewrite');
+    btn.disabled = true;
+    btn.textContent = 'Генерируем статью...';
+
+    let styleInstruction = 'Стиль универсальный: подойдёт для Яндекс.Дзена, Mail.ru и Пикабу. Живой, честный, без канцелярита.';
+    if (tone === 'pikabu') {
+      styleInstruction = 'Стиль для Пикабу: живой, с разбором практических деталей, без воды и пафоса.';
+    } else if (tone === 'dzen') {
+      styleInstruction = 'Стиль для Дзена и Mail.ru: заботливый, понятный для аудитории 40+, с пошаговыми советами.';
+    }
+
+    const prompt = `Ты опытный автор блога о законах, пенсиях, пособиях и выплатах в России.
+Напиши уникальную, живую и понятную статью-рерайт на основе этой новости.
+${styleInstruction}
+
+Требования:
+1. Первая строка: цепляющий, но честный заголовок без обмана (до 70 символов).
+2. Далее пустая строка и текст статьи (1400-2000 знаков), короткие абзацы по 3-4 строки.
+3. Чётко выдели: что случилось, кого касается, какие суммы или сроки указаны, что делать людям.
+4. В конце задай вопрос читателям для комментариев. Не пиши ссылки и призывы подписаться.
+5. Самой последней строкой напиши строго: "TAGS: " и 5 тегов через запятую.
+6. Пиши обычным текстом без звёздочек ** и решёток ###.
+
+Исходная новость:
+${title}
+${text}`;
+
+    try {
+      const controller = new AbortController();
+      const timeoutId = setTimeout(() => controller.abort(), 14000);
+
+      const response = await fetch('https://text.pollinations.ai/', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        signal: controller.signal,
+        body: JSON.stringify({
+          messages: [{ role: 'user', content: prompt }],
+          model: 'openai',
+          seed: Math.floor(Math.random() * 100000)
+        })
+      });
+      clearTimeout(timeoutId);
+
+      if (!response.ok) throw new Error('Шлюз перегружен');
+      const fullText = (await response.text()).trim();
+      if (!fullText || fullText.length < 200 || fullText.includes('<!DOCTYPE')) {
+        throw new Error('Некорректный ответ');
+      }
+
+      const lines = fullText.split('
+').filter(l => l.trim() !== '');
+      const newTitle = lines[0].replace(/^["«#*\s]+|["»*\s]+$/g, '');
+      let bodyLines = lines.slice(1);
+      const lastLine = bodyLines[bodyLines.length - 1] || '';
+      if (lastLine.startsWith('TAGS:')) {
+        currentTags = lastLine.replace('TAGS:', '').trim();
+        bodyLines.pop();
+      }
+
+      document.getElementById('dzenTitle').value = newTitle;
+      document.getElementById('dzenBody').value = bodyLines.join('
+
+');
+      renderVisuals();
+      showToast('Уникальная статья готова!');
+    } catch (err) {
+      const fallback = smartLocalRewrite(title, text, tone);
+      document.getElementById('dzenTitle').value = fallback.newTitle;
+      document.getElementById('dzenBody').value = fallback.newBody;
+      renderVisuals();
+      showToast('Статья переработана и оформлена!');
+    } finally {
+      btn.disabled = false;
+      btn.textContent = 'Сделать рерайт бесплатно (без API)';
+    }
+  }
+
+  function copyText(id, msg) {
+    const val = document.getElementById(id).value;
+    if (!val) return showToast('Поле пустое');
+    copyFallback(val);
+    showToast(msg);
+  }
+
+  function copyBox(id, msg) {
+    const val = document.getElementById(id).innerText;
+    copyFallback(val);
+    showToast(msg);
+  }
+
+  function handleBgUpload(e) {
+    const file = e.target.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = function(event) {
+      const img = new Image();
+      img.onload = function() {
+        bgImage = img;
+        renderVisuals();
+      };
+      img.src = event.target.result;
+    };
+    reader.readAsDataURL(file);
+  }
+
+  function wrapLines(ctx, text, maxWidth) {
+    const words = text.split(' ');
+    let lines = [];
+    let currentLine = words[0] || '';
+    for (let i = 1; i < words.length; i++) {
+      const testLine = currentLine + ' ' + words[i];
+      if (ctx.measureText(testLine).width < maxWidth) {
+        currentLine = testLine;
+      } else {
+        lines.push(currentLine);
+        currentLine = words[i];
+      }
+    }
+    lines.push(currentLine);
+    return lines;
+  }
+
+  function renderVisuals() {
+    const mode = document.getElementById('visualMode').value;
+    const canvas = document.getElementById('coverCanvas');
+    if (mode === 'card') {
+      canvas.width = 1080;
+      canvas.height = 1350;
+      drawInfographicCard();
+    } else {
+      canvas.width = 1200;
+      canvas.height = 675;
+      drawCover();
+    }
+  }
+
+  function drawCover() {
+    const canvas = document.getElementById('coverCanvas');
+    const ctx = canvas.getContext('2d');
+    const w = canvas.width;
+    const h = canvas.height;
+    const theme = document.getElementById('coverTheme').value;
+    const badge = document.getElementById('coverBadge').value.toUpperCase();
+    const title = document.getElementById('dzenTitle').value.trim() || 'НОВЫЕ ВЫПЛАТЫ И ЗАКОНЫ: КОМУ ПОЛОЖЕНО И СКОЛЬКО ЗАПЛАТЯТ';
+
+    const themes = {
+      red: { c1: '#1a0808', c2: '#4a0e0e', accent: '#ff3b30' },
+      blue: { c1: '#071326', c2: '#0f2c59', accent: '#2f81f7' },
+      green: { c1: '#061f14', c2: '#0d422b', accent: '#2ea043' },
+      dark: { c1: '#111111', c2: '#262626', accent: '#f5a623' }
+    };
+    const t = themes[theme];
+
+    if (bgImage) {
+      const scale = Math.max(w / bgImage.width, h / bgImage.height);
+      const x = (w / 2) - (bgImage.width / 2) * scale;
+      const y = (h / 2) - (bgImage.height / 2) * scale;
+      ctx.drawImage(bgImage, x, y, bgImage.width * scale, bgImage.height * scale);
+      ctx.fillStyle = 'rgba(0, 0, 0, 0.65)';
+      ctx.fillRect(0, 0, w, h);
+    } else {
+      const grad = ctx.createLinearGradient(0, 0, w, h);
+      grad.addColorStop(0, t.c1);
+      grad.addColorStop(1, t.c2);
+      ctx.fillStyle = grad;
+      ctx.fillRect(0, 0, w, h);
+
+      ctx.fillStyle = t.accent;
+      ctx.globalAlpha = 0.12;
+      ctx.beginPath();
+      ctx.arc(w - 120, 120, 280, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.globalAlpha = 1.0;
+    }
+
+    ctx.fillStyle = t.accent;
+    ctx.fillRect(60, 70, 14, h - 140);
+
+    if (badge) {
+      ctx.font = 'bold 28px sans-serif';
+      const padX = 24;
+      const bw = ctx.measureText(badge).width + padX * 2;
+      ctx.fillStyle = t.accent;
+      drawRoundRect(ctx, 105, 70, bw, 54, 10);
+      ctx.fill();
+
+      ctx.fillStyle = '#ffffff';
+      ctx.fillText(badge, 105 + padX, 107);
+    }
+
+    ctx.fillStyle = '#ffffff';
+    ctx.font = 'bold 62px sans-serif';
+    const lines = wrapLines(ctx, title, w - 180).slice(0, 5);
+
+    let startY = badge ? 205 : 150;
+    const lineHeight = 76;
+    lines.forEach((line, idx) => {
+      ctx.fillText(line, 105, startY + idx * lineHeight);
+    });
+
+    ctx.fillStyle = 'rgba(255,255,255,0.6)';
+    ctx.font = '600 26px sans-serif';
+    ctx.fillText('ПОДРОБНЫЙ РАЗБОР В СТАТЬЕ →', 105, h - 75);
+  }
+
+  function drawInfographicCard() {
+    const canvas = document.getElementById('coverCanvas');
+    const ctx = canvas.getContext('2d');
+    const w = canvas.width;
+    const h = canvas.height;
+    const theme = document.getElementById('coverTheme').value;
+    const badge = document.getElementById('coverBadge').value.toUpperCase() || 'ПАМЯТКА РФ';
+    const title = document.getElementById('dzenTitle').value.trim() || 'НОВЫЕ ВЫПЛАТЫ И ЗАКОНЫ: КОМУ ПОЛОЖЕНО И СКОЛЬКО ЗАПЛАТЯТ';
+    const bodyText = document.getElementById('dzenBody').value.trim();
+
+    const themes = {
+      red: { bg: '#140909', box: '#241111', accent: '#ff3b30' },
+      blue: { bg: '#081224', box: '#112240', accent: '#2f81f7' },
+      green: { bg: '#071c13', box: '#103324', accent: '#2ea043' },
+      dark: { bg: '#121212', box: '#1f1f1f', accent: '#f5a623' }
+    };
+    const t = themes[theme];
+
+    ctx.fillStyle = t.bg;
+    ctx.fillRect(0, 0, w, h);
+
+    ctx.fillStyle = t.accent;
+    ctx.fillRect(0, 0, w, 18);
+
+    ctx.font = 'bold 30px sans-serif';
+    const padX = 28;
+    const bw = ctx.measureText(badge).width + padX * 2;
+    ctx.fillStyle = t.accent;
+    drawRoundRect(ctx, 70, 65, bw, 58, 12);
+    ctx.fill();
+
+    ctx.fillStyle = '#ffffff';
+    ctx.fillText(badge, 70 + padX, 105);
+
+    ctx.fillStyle = '#ffffff';
+    ctx.font = 'bold 56px sans-serif';
+    const titleLines = wrapLines(ctx, title, w - 140).slice(0, 4);
+    let curY = 195;
+    titleLines.forEach(line => {
+      ctx.fillText(line, 70, curY);
+      curY += 68;
+    });
+
+    curY += 20;
+    ctx.fillStyle = t.box;
+    drawRoundRect(ctx, 70, curY, w - 140, h - curY - 120, 20);
+    ctx.fill();
+
+    ctx.strokeStyle = t.accent;
+    ctx.lineWidth = 4;
+    ctx.stroke();
+
+    let points = [];
+    if (bodyText) {
+      const rawLines = bodyText.split('
+').map(l => l.trim()).filter(l => l.length > 15);
+      const bullets = rawLines.filter(l => l.startsWith('—') || l.startsWith('-') || /^\d+\./.test(l));
+      points = bullets.length >= 2 ? bullets.slice(0, 4) : rawLines.slice(0, 3);
+    }
+    if (points.length === 0) {
+      points = [
+        '— Кому положены новые выплаты и льготы по закону',
+        '— Точные сроки подачи заявления и необходимые документы',
+        '— Куда обращаться, если пришёл отказ в назначении'
+      ];
+    }
+
+    let boxY = curY + 65;
+    ctx.font = '500 36px sans-serif';
+    ctx.fillStyle = '#f0f0f0';
+
+    points.forEach(pt => {
+      if (boxY > h - 180) return;
+      const cleanPt = pt.replace(/^[—\-\d\.]+\s*/, '');
+      ctx.fillStyle = t.accent;
+      ctx.beginPath();
+      ctx.arc(120, boxY - 12, 10, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.fillStyle = '#f0f0f0';
+      const pLines = wrapLines(ctx, cleanPt, w - 240).slice(0, 3);
+      pLines.forEach(pl => {
+        if (boxY <= h - 165) {
+          ctx.fillText(pl, 150, boxY);
+          boxY += 48;
+        }
+      });
+      boxY += 24;
+    });
+
+    ctx.fillStyle = 'rgba(255,255,255,0.55)';
+    ctx.font = 'bold 28px sans-serif';
+    ctx.fillText('ПРАВО И ВЫПЛАТЫ РФ • СОХРАНИТЕ, ЧТОБЫ НЕ ПОТЕРЯТЬ', 70, h - 55);
+  }
+
+  function drawAvatar() {
+    const canvas = document.getElementById('avatarCanvas');
+    const ctx = canvas.getContext('2d');
+    const w = canvas.width;
+    const h = canvas.height;
+    const top = document.getElementById('avTop').value.toUpperCase();
+    const bottom = document.getElementById('avBottom').value.toUpperCase();
+    const badge = document.getElementById('avBadge').value.toUpperCase();
+    const theme = document.getElementById('avTheme').value;
+
+    const themes = {
+      blue: { c1: '#0a1f44', c2: '#163d82', accent: '#f5a623' },
+      green: { c1: '#07291a', c2: '#115738', accent: '#3fb950' },
+      red: { c1: '#2b0909', c2: '#6b1414', accent: '#ff453a' },
+      dark: { c1: '#141414', c2: '#2b2b2b', accent: '#f5a623' }
+    };
+    const t = themes[theme];
+
+    const grad = ctx.createRadialGradient(w/2, h/2, 60, w/2, h/2, w/2);
+    grad.addColorStop(0, t.c2);
+    grad.addColorStop(1, t.c1);
+    ctx.fillStyle = grad;
+    ctx.fillRect(0, 0, w, h);
+
+    ctx.strokeStyle = t.accent;
+    ctx.lineWidth = 14;
+    ctx.beginPath();
+    ctx.arc(w/2, h/2, 345, 0, Math.PI * 2);
+    ctx.stroke();
+
+    ctx.fillStyle = t.accent;
+    ctx.font = 'bold 90px sans-serif';
+    ctx.textAlign = 'center';
+    ctx.fillText('₽', w/2, 240);
+
+    ctx.fillStyle = '#ffffff';
+    ctx.font = 'bold 88px sans-serif';
+    ctx.fillText(top, w/2, 395);
+
+    ctx.font = 'bold 74px sans-serif';
+    ctx.fillText(bottom, w/2, 485);
+
+    if (badge) {
+      ctx.fillStyle = t.accent;
+      drawRoundRect(ctx, w/2 - 140, 545, 280, 58, 29);
+      ctx.fill();
+
+      ctx.fillStyle = '#111111';
+      ctx.font = 'bold 34px sans-serif';
+      ctx.fillText(badge, w/2, 586);
+    }
+    ctx.textAlign = 'left';
+  }
+
+  function downloadCanvas(canvasId, prefix) {
+    const canvas = document.getElementById(canvasId);
+    const link = document.createElement('a');
+    link.download = prefix + Date.now() + '.jpg';
+    link.href = canvas.toDataURL('image/jpeg', 0.94);
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+    showToast('Изображение скачано!');
+  }
+</script>
+</body>
+</html>
