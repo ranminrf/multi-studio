@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-  <title>Multi-Studio v9.5 — Госдума и выплаты РФ</title>
+  <title>Multi-Studio v9.6 — Госдума и выплаты РФ</title>
   <style>
     :root {
       --bg: #0f1117;
@@ -186,7 +186,7 @@
 <body>
 
 <header>
-  <h1>Multi-Studio <span class="badge">v9.5</span></h1>
+  <h1>Multi-Studio <span class="badge">v9.6</span></h1>
   <span id="jsStatus" class="status-pill">JS: Старт</span>
 </header>
 
@@ -220,8 +220,8 @@
         <option value="gkh">ЖКХ, налоги и финансы</option>
       </select>
       <div class="btn-row">
-        <button type="button" class="btn" onclick="msFetchRss()">Загрузить (RSS)</button>
-        <button type="button" class="btn btn-secondary" onclick="msLoadFallback()">База РФ</button>
+        <button type="button" class="btn" id="btnFetchNews" onclick="msFetchRss()">Загрузить (RSS)</button>
+        <button type="button" class="btn btn-secondary" id="btnLoadFallback" onclick="msLoadFallback()">База РФ</button>
       </div>
       <div id="newsStatus" style="font-size:12px;color:var(--muted);margin-bottom:10px;"></div>
       <div id="newsList"></div>
@@ -243,14 +243,14 @@
       <label class="field-lbl" for="sourceText">Исходный текст:</label>
       <textarea id="sourceText" placeholder="Вставьте новость из ленты или свой текст..."></textarea>
       <div class="btn-row">
-        <button type="button" class="btn" onclick="msSmartRewrite()">Умный рерайт</button>
-        <button type="button" class="btn btn-secondary" onclick="msLocalRewrite()">Синонимайзер</button>
+        <button type="button" class="btn" id="btnSmartRewrite" onclick="msSmartRewrite()">Умный рерайт</button>
+        <button type="button" class="btn btn-secondary" id="btnLocalRewrite" onclick="msLocalRewrite()">Синонимайзер</button>
       </div>
       <label class="field-lbl" for="resultText">Готовый пост:</label>
       <textarea id="resultText" style="min-height:170px;" placeholder="Результат появится здесь..."></textarea>
       <div class="btn-row">
-        <button type="button" class="btn btn-success" onclick="msCopyPost()">Копировать</button>
-        <button type="button" class="btn btn-warning" onclick="msSendToCover()">В обложку</button>
+        <button type="button" class="btn btn-success" id="btnCopyPost" onclick="msCopyPost()">Копировать</button>
+        <button type="button" class="btn btn-warning" id="btnSendToCover" onclick="msSendToCover()">В обложку</button>
       </div>
     </div>
   </section>
@@ -279,12 +279,12 @@
         <option value="crimson">Красный (Срочно)</option>
         <option value="dark">Графит (Аналитика)</option>
       </select>
-      <button type="button" class="btn" onclick="msRenderCover()" style="margin-bottom:10px;">Обновить картинку</button>
+      <button type="button" class="btn" id="btnRenderCover" onclick="msRenderCover()" style="margin-bottom:10px;">Обновить картинку</button>
       <div class="canvas-wrap">
         <canvas id="mainCanvas" width="1200" height="675" style="display:none;"></canvas>
         <img id="coverPreviewImg" class="preview-img" alt="Предпросмотр обложки">
       </div>
-      <button type="button" class="btn btn-success" onclick="msDownloadCover()">Скачать PNG</button>
+      <button type="button" class="btn btn-success" id="btnDownloadCover" onclick="msDownloadCover()">Скачать PNG</button>
     </div>
   </section>
 
@@ -303,12 +303,12 @@
         <option value="₽">₽ Рубль</option>
         <option value="№1">№1 Право</option>
       </select>
-      <button type="button" class="btn" onclick="msRenderAvatar()" style="margin-bottom:10px;">Обновить аватар</button>
+      <button type="button" class="btn" id="btnRenderAvatar" onclick="msRenderAvatar()" style="margin-bottom:10px;">Обновить аватар</button>
       <div class="canvas-wrap">
         <canvas id="avatarCanvas" width="800" height="800" style="display:none;"></canvas>
         <img id="avatarPreviewImg" class="preview-img" style="max-width:240px;" alt="Предпросмотр аватара">
       </div>
-      <button type="button" class="btn btn-success" onclick="msDownloadAvatar()">Скачать Аватар</button>
+      <button type="button" class="btn btn-success" id="btnDownloadAvatar" onclick="msDownloadAvatar()">Скачать Аватар</button>
     </div>
   </section>
 
@@ -332,13 +332,14 @@
       <input type="url" id="linkMail" placeholder="https://pulse.mail.ru/...">
       <label class="field-lbl" for="pikabuTags">Теги для Пикабу:</label>
       <input type="text" id="pikabuTags" value="Госдума, Законы, Выплаты, Пенсии, ЖКХ, Россия">
-      <button type="button" class="btn btn-success" onclick="msSaveSettings()">Сохранить</button>
+      <button type="button" class="btn btn-success" id="btnSaveSettings" onclick="msSaveSettings()">Сохранить</button>
     </div>
   </section>
 </div>
 
 <div id="toast">Готово!</div>
 
+<!-- Block 1: Core & Status -->
 <script>
 var stBadge = document.getElementById("jsStatus");
 if (stBadge) {
@@ -356,7 +357,7 @@ var defaultSettings = {
 
 function msGetSettings() {
   try {
-    var raw = window.localStorage.getItem("ms_v95_cfg");
+    var raw = window.localStorage.getItem("ms_v96_cfg");
     if (!raw) return defaultSettings;
     var p = JSON.parse(raw);
     return {
@@ -405,10 +406,13 @@ function msCopyText(text) {
 function msSwitchTab(name) {
   var radio = document.getElementById("r-" + name);
   if (radio) radio.checked = true;
-  if (name === "cover") msRenderCover();
-  if (name === "avatar") msRenderAvatar();
+  if (name === "cover" && typeof msRenderCover === "function") msRenderCover();
+  if (name === "avatar" && typeof msRenderAvatar === "function") msRenderAvatar();
 }
+</script>
 
+<!-- Block 2: News Feed -->
+<script>
 var fallbackNews = [
   {
     cat: "duma",
@@ -453,20 +457,39 @@ function msRenderNews(list) {
   currentNews = list;
   var box = document.getElementById("newsList");
   if (!box) return;
-  var html = "";
+  box.innerHTML = "";
   for (var i = 0; i < list.length; i++) {
     var it = list[i];
-    var safeSrc = String(it.source).replace(/</g, "&lt;");
-    var safeTitle = String(it.title).replace(/</g, "&lt;");
-    var safeDesc = String(it.desc).replace(/</g, "&lt;");
-    html += '<div class="news-item">' +
-      '<div class="news-meta">' + safeSrc + '</div>' +
-      '<div class="news-title">' + safeTitle + '</div>' +
-      '<div class="news-desc">' + safeDesc + '</div>' +
-      '<button type="button" class="btn btn-sm" onclick="msTakeNews(' + i + ')">Взять в рерайт</button>' +
-      '</div>';
+    var card = document.createElement("div");
+    card.className = "news-item";
+
+    var meta = document.createElement("div");
+    meta.className = "news-meta";
+    meta.textContent = it.source;
+
+    var title = document.createElement("div");
+    title.className = "news-title";
+    title.textContent = it.title;
+
+    var desc = document.createElement("div");
+    desc.className = "news-desc";
+    desc.textContent = it.desc;
+
+    var btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "btn btn-sm";
+    btn.textContent = "Взять в рерайт";
+    btn.setAttribute("data-idx", String(i));
+    btn.addEventListener("click", function() {
+      msTakeNews(parseInt(this.getAttribute("data-idx"), 10));
+    });
+
+    card.appendChild(meta);
+    card.appendChild(title);
+    card.appendChild(desc);
+    card.appendChild(btn);
+    box.appendChild(card);
   }
-  box.innerHTML = html;
 }
 
 function msLoadFallback() {
@@ -505,7 +528,9 @@ function msFetchRss() {
           var limit = Math.min(data.items.length, 10);
           for (var i = 0; i < limit; i++) {
             var it = data.items[i];
-            var clean = (it.description || "").replace(/<[^>]*>/g, "").trim();
+            var tmp = document.createElement("div");
+            tmp.innerHTML = it.description || "";
+            var clean = (tmp.textContent || tmp.innerText || "").trim();
             if (clean.length > 220) clean = clean.slice(0, 217) + "...";
             mapped.push({
               cat: cat,
@@ -531,6 +556,11 @@ function msFetchRss() {
   xhr.send();
 }
 
+msLoadFallback();
+</script>
+
+<!-- Block 3: Rewrite & Editor -->
+<script>
 function msSetPlatform(plat, el) {
   currentPlatform = plat;
   var pills = document.querySelectorAll(".pill");
@@ -543,20 +573,26 @@ function msSetPlatform(plat, el) {
 ")[0]);
 }
 
-var dict = [
-  [/необходимо/gi, "нужно"],
-  [/осуществляется/gi, "проводится"],
-  [/граждане/gi, "россияне"],
-  [/гражданам/gi, "жителям страны"],
-  [/денежные средства/gi, "выплаты"],
-  [/в настоящее время/gi, "сейчас"],
-  [/получить/gi, "оформить"],
-  [/согласно закону/gi, "по действующим правилам"]
+var synPairs = [
+  ["необходимо", "нужно"],
+  ["Необходимо", "Нужно"],
+  ["осуществляется", "проводится"],
+  ["Осуществляется", "Проводится"],
+  ["граждане", "россияне"],
+  ["Граждане", "Россияне"],
+  ["гражданам", "жителям страны"],
+  ["денежные средства", "выплаты"],
+  ["в настоящее время", "сейчас"],
+  ["В настоящее время", "Сейчас"],
+  ["получить", "оформить"],
+  ["согласно закону", "по действующим правилам"]
 ];
 
 function msSynonymize(text) {
   var s = text;
-  for (var i = 0; i < dict.length; i++) s = s.replace(dict[i][0], dict[i][1]);
+  for (var i = 0; i < synPairs.length; i++) {
+    s = s.split(synPairs[i][0]).join(synPairs[i][1]);
+  }
   return s;
 }
 
@@ -626,7 +662,10 @@ function msSendToCover() {
   msSwitchTab("cover");
   msToast("Передано в обложку!");
 }
+</script>
 
+<!-- Block 4: Canvas Covers & Avatar -->
+<script>
 function msWrapText(ctx, text, x, y, maxW, lh, maxL) {
   var pars = text.split("
 ");
@@ -777,6 +816,12 @@ function msDownloadAvatar() {
   msDownloadDataUrl(c.toDataURL("image/png"), "avatar-800x800.png");
 }
 
+msRenderCover();
+msRenderAvatar();
+</script>
+
+<!-- Block 5: Starter & Settings -->
+<script>
 var starterItems = [
   {
     title: "1. Описание канала",
@@ -812,15 +857,26 @@ function msCopyStarter(idx) {
 function msRenderStarter() {
   var sWrap = document.getElementById("starterContainer");
   if (!sWrap) return;
-  var html = "";
+  sWrap.innerHTML = "";
   for (var i = 0; i < starterItems.length; i++) {
-    html += '<div class="starter-box">' +
-      '<h4>' + starterItems[i].title + '</h4>' +
-      '<pre>' + starterItems[i].text + '</pre>' +
-      '<button type="button" class="btn btn-sm btn-secondary" onclick="msCopyStarter(' + i + ')">Копировать</button>' +
-      '</div>';
+    (function(item, index) {
+      var box = document.createElement("div");
+      box.className = "starter-box";
+      var h4 = document.createElement("h4");
+      h4.textContent = item.title;
+      var pre = document.createElement("pre");
+      pre.textContent = item.text;
+      var btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "btn btn-sm btn-secondary";
+      btn.textContent = "Копировать";
+      btn.addEventListener("click", function() { msCopyStarter(index); });
+      box.appendChild(h4);
+      box.appendChild(pre);
+      box.appendChild(btn);
+      sWrap.appendChild(box);
+    })(starterItems[i], i);
   }
-  sWrap.innerHTML = html;
 }
 
 function msSaveSettings() {
@@ -830,7 +886,7 @@ function msSaveSettings() {
     mail: document.getElementById("linkMail").value.trim() || defaultSettings.mail,
     tags: document.getElementById("pikabuTags").value.trim() || defaultSettings.tags
   };
-  try { window.localStorage.setItem("ms_v95_cfg", JSON.stringify(obj)); } catch (e) {}
+  try { window.localStorage.setItem("ms_v96_cfg", JSON.stringify(obj)); } catch (e) {}
   msToast("Сохранено!");
 }
 
@@ -839,10 +895,6 @@ document.getElementById("linkDzen").value = cfg.dzen;
 document.getElementById("linkPikabu").value = cfg.pikabu;
 document.getElementById("linkMail").value = cfg.mail;
 document.getElementById("pikabuTags").value = cfg.tags;
-
-msLoadFallback();
-msRenderCover();
-msRenderAvatar();
 msRenderStarter();
 </script>
 </body>
