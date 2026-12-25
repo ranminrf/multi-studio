@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-  <title>Multi-Studio v8.4 — Госдума и выплаты РФ</title>
+  <title>Multi-Studio v9.2 — Госдума и выплаты РФ</title>
   <style>
     :root {
       --bg: #0f1117;
@@ -40,8 +40,10 @@
     header h1 { font-size: 16px; font-weight: 700; display: flex; align-items: center; gap: 6px; }
     .badge { background: var(--accent); color: #fff; font-size: 11px; padding: 2px 7px; border-radius: 6px; }
     .status-pill { font-size: 11px; padding: 3px 8px; border-radius: 6px; background: #272c3d; color: var(--warning); font-weight: 600; }
-    .status-pill.ok { background: rgba(16,185,129,0.18); color: var(--success); }
+    .status-pill.ok { background: rgba(16,185,129,0.2); color: var(--success); }
     .container { max-width: 720px; margin: 0 auto; padding: 12px; }
+
+    .tab-radio { display: none; }
     .tabs {
       display: flex;
       gap: 6px;
@@ -51,7 +53,7 @@
       scrollbar-width: none;
     }
     .tabs::-webkit-scrollbar { display: none; }
-    .tab-btn {
+    .tab-label {
       background: var(--card);
       color: var(--muted);
       border: 1px solid var(--border);
@@ -61,10 +63,29 @@
       font-weight: 600;
       white-space: nowrap;
       cursor: pointer;
+      user-select: none;
     }
-    .tab-btn.active { background: var(--accent); color: #fff; border-color: var(--accent); }
+    #r-news:checked ~ .tabs label[for="r-news"],
+    #r-rewrite:checked ~ .tabs label[for="r-rewrite"],
+    #r-cover:checked ~ .tabs label[for="r-cover"],
+    #r-avatar:checked ~ .tabs label[for="r-avatar"],
+    #r-starter:checked ~ .tabs label[for="r-starter"],
+    #r-settings:checked ~ .tabs label[for="r-settings"] {
+      background: var(--accent);
+      color: #fff;
+      border-color: var(--accent);
+    }
+
     .tab-panel { display: none; }
-    .tab-panel.active { display: block; }
+    #r-news:checked ~ #tab-news,
+    #r-rewrite:checked ~ #tab-rewrite,
+    #r-cover:checked ~ #tab-cover,
+    #r-avatar:checked ~ #tab-avatar,
+    #r-starter:checked ~ #tab-starter,
+    #r-settings:checked ~ #tab-settings {
+      display: block;
+    }
+
     .card {
       background: var(--card);
       border: 1px solid var(--border);
@@ -73,7 +94,7 @@
       margin-bottom: 12px;
     }
     .card-title { font-size: 16px; font-weight: 700; margin-bottom: 10px; }
-    label { display: block; font-size: 13px; color: var(--muted); margin-bottom: 5px; }
+    label.field-lbl { display: block; font-size: 13px; color: var(--muted); margin-bottom: 5px; }
     input, select, textarea {
       width: 100%;
       background: #12141c;
@@ -160,30 +181,40 @@
     .starter-box { background: #12141c; border: 1px solid var(--border); border-radius: 10px; padding: 12px; margin-bottom: 10px; }
     .starter-box h4 { font-size: 14px; color: var(--warning); margin-bottom: 6px; }
     .starter-box pre { white-space: pre-wrap; font-family: inherit; font-size: 13px; color: var(--text); margin-bottom: 8px; }
+    #diagBox { font-size: 11px; color: #fca5a5; margin-bottom: 8px; display: none; }
   </style>
 </head>
 <body>
 
 <header>
-  <h1>⚖️ Multi-Studio <span class="badge">v8.4</span></h1>
-  <span id="jsStatus" class="status-pill">Проверка JS</span>
+  <h1>⚖️ Multi-Studio <span class="badge">v9.2</span></h1>
+  <span id="jsStatus" class="status-pill">JS: Старт...</span>
 </header>
 
 <div class="container">
-  <nav class="tabs" id="mainTabs">
-    <button type="button" class="tab-btn active" data-tab="news">🏛️ Госдума РФ</button>
-    <button type="button" class="tab-btn" data-tab="rewrite">✍️ Рерайт</button>
-    <button type="button" class="tab-btn" data-tab="cover">🖼️ Обложки</button>
-    <button type="button" class="tab-btn" data-tab="avatar">🛡️ Аватар</button>
-    <button type="button" class="tab-btn" data-tab="starter">🚀 Старт</button>
-    <button type="button" class="tab-btn" data-tab="settings">⚙️ Ссылки</button>
+  <div id="diagBox"></div>
+
+  <input type="radio" name="mstabs" id="r-news" class="tab-radio" checked>
+  <input type="radio" name="mstabs" id="r-rewrite" class="tab-radio">
+  <input type="radio" name="mstabs" id="r-cover" class="tab-radio">
+  <input type="radio" name="mstabs" id="r-avatar" class="tab-radio">
+  <input type="radio" name="mstabs" id="r-starter" class="tab-radio">
+  <input type="radio" name="mstabs" id="r-settings" class="tab-radio">
+
+  <nav class="tabs">
+    <label for="r-news" class="tab-label">🏛️ Госдума РФ</label>
+    <label for="r-rewrite" class="tab-label">✍️ Рерайт</label>
+    <label for="r-cover" class="tab-label">🖼️ Обложки</label>
+    <label for="r-avatar" class="tab-label">🛡️ Аватар</label>
+    <label for="r-starter" class="tab-label">🚀 Старт</label>
+    <label for="r-settings" class="tab-label">⚙️ Ссылки</label>
   </nav>
 
   <!-- TAB 1: NEWS -->
-  <section id="tab-news" class="tab-panel active">
+  <section id="tab-news" class="tab-panel">
     <div class="card">
       <div class="card-title">Федеральная лента: Госдума и законы РФ</div>
-      <label for="newsCategory">Раздел:</label>
+      <label class="field-lbl" for="newsCategory">Раздел:</label>
       <select id="newsCategory">
         <option value="all">Все новости Госдумы и законов РФ</option>
         <option value="duma">Госдума РФ: принятые законы</option>
@@ -204,21 +235,21 @@
   <section id="tab-rewrite" class="tab-panel">
     <div class="card">
       <div class="card-title">Редактор и Рерайт</div>
-      <label>Площадка:</label>
+      <label class="field-lbl">Площадка:</label>
       <div class="platform-pills" id="platformPills">
         <div class="pill active" data-platform="dzen">Яндекс.Дзен</div>
         <div class="pill" data-platform="pikabu">Пикабу</div>
         <div class="pill" data-platform="mail">Mail.ru</div>
       </div>
-      <label for="articleTitle">Заголовок:</label>
+      <label class="field-lbl" for="articleTitle">Заголовок:</label>
       <input type="text" id="articleTitle" placeholder="Например: Госдума приняла закон о выплатах...">
-      <label for="sourceText">Исходный текст:</label>
+      <label class="field-lbl" for="sourceText">Исходный текст:</label>
       <textarea id="sourceText" placeholder="Вставьте новость из ленты или свой текст..."></textarea>
       <div class="btn-row">
         <button type="button" class="btn" id="btnSmartRewrite">✨ Умный рерайт</button>
         <button type="button" class="btn btn-secondary" id="btnLocalRewrite">⚡ Синонимайзер</button>
       </div>
-      <label for="resultText">Готовый пост:</label>
+      <label class="field-lbl" for="resultText">Готовый пост:</label>
       <textarea id="resultText" style="min-height:170px;" placeholder="Результат появится здесь..."></textarea>
       <div class="btn-row">
         <button type="button" class="btn btn-success" id="btnCopyPost">📋 Копировать</button>
@@ -231,20 +262,20 @@
   <section id="tab-cover" class="tab-panel">
     <div class="card">
       <div class="card-title">Обложки и Карточки</div>
-      <label for="canvasFormat">Формат:</label>
+      <label class="field-lbl" for="canvasFormat">Формат:</label>
       <select id="canvasFormat">
         <option value="cover">Обложка статьи (1200×675)</option>
         <option value="card">Карточка-памятка (1080×1350)</option>
       </select>
-      <label for="coverBadge">Плашка сверху:</label>
+      <label class="field-lbl" for="coverBadge">Плашка сверху:</label>
       <input type="text" id="coverBadge" value="ГОСДУМА РФ • НОВЫЕ ЗАКОНЫ">
-      <label for="coverHeadline">Заголовок на картинке:</label>
+      <label class="field-lbl" for="coverHeadline">Заголовок на картинке:</label>
       <textarea id="coverHeadline" style="min-height:65px;">Новые правила выплат и индексации по всей России: что меняется</textarea>
-      <label for="coverSubtext">Пункты (для карточки):</label>
+      <label class="field-lbl" for="coverSubtext">Пункты (для карточки):</label>
       <textarea id="coverSubtext" style="min-height:75px;">• Какие законы вступают в силу по всей РФ
 • Кому положена доплата автоматически
 • Как проверить начисления через Госуслуги</textarea>
-      <label for="coverTheme">Цвет:</label>
+      <label class="field-lbl" for="coverTheme">Цвет:</label>
       <select id="coverTheme">
         <option value="navy">Синий (Государственный)</option>
         <option value="emerald">Изумрудный (Выплаты)</option>
@@ -261,11 +292,11 @@
   <section id="tab-avatar" class="tab-panel">
     <div class="card">
       <div class="card-title">Аватар канала (800×800)</div>
-      <label for="avatarTitle">Название:</label>
+      <label class="field-lbl" for="avatarTitle">Название:</label>
       <input type="text" id="avatarTitle" value="ЗАКОНЫ РФ">
-      <label for="avatarSub">Подпись:</label>
+      <label class="field-lbl" for="avatarSub">Подпись:</label>
       <input type="text" id="avatarSub" value="ГОСДУМА • ВЫПЛАТЫ">
-      <label for="avatarIcon">Иконка:</label>
+      <label class="field-lbl" for="avatarIcon">Иконка:</label>
       <select id="avatarIcon">
         <option value="🏛️">🏛️ Госдума</option>
         <option value="⚖️">⚖️ Весы</option>
@@ -290,13 +321,13 @@
   <section id="tab-settings" class="tab-panel">
     <div class="card">
       <div class="card-title">Ссылки на каналы и теги</div>
-      <label for="linkDzen">Яндекс.Дзен:</label>
+      <label class="field-lbl" for="linkDzen">Яндекс.Дзен:</label>
       <input type="url" id="linkDzen" placeholder="https://dzen.ru/...">
-      <label for="linkPikabu">Пикабу:</label>
+      <label class="field-lbl" for="linkPikabu">Пикабу:</label>
       <input type="url" id="linkPikabu" placeholder="https://pikabu.ru/@...">
-      <label for="linkMail">Mail.ru:</label>
+      <label class="field-lbl" for="linkMail">Mail.ru:</label>
       <input type="url" id="linkMail" placeholder="https://pulse.mail.ru/...">
-      <label for="pikabuTags">Теги для Пикабу:</label>
+      <label class="field-lbl" for="pikabuTags">Теги для Пикабу:</label>
       <input type="text" id="pikabuTags" value="Госдума, Законы, Выплаты, Пенсии, ЖКХ, Россия">
       <button type="button" class="btn btn-success" id="btnSaveSettings">💾 Сохранить</button>
     </div>
@@ -306,7 +337,14 @@
 <div id="toast">Готово!</div>
 
 <script>
-// Step 1: Immediate indicator update
+window.onerror = function(msg, url, line) {
+  var db = document.getElementById("diagBox");
+  if (db) {
+    db.style.display = "block";
+    db.textContent = "Ошибка JS (строка " + line + "): " + msg;
+  }
+};
+
 var stBadge = document.getElementById("jsStatus");
 if (stBadge) {
   stBadge.textContent = "JS: Активен";
@@ -323,7 +361,7 @@ var defaultSettings = {
 
 function getSettings() {
   try {
-    var raw = window.localStorage.getItem("ms_v84_cfg");
+    var raw = window.localStorage.getItem("ms_v92_cfg");
     if (!raw) return defaultSettings;
     var p = JSON.parse(raw);
     return {
@@ -378,30 +416,17 @@ function fallbackCopy(text) {
 }
 
 function switchTab(name) {
-  var btns = document.querySelectorAll(".tab-btn");
-  var panels = document.querySelectorAll(".tab-panel");
-  for (var i = 0; i < btns.length; i++) {
-    if (btns[i].getAttribute("data-tab") === name) {
-      btns[i].classList.add("active");
-    } else {
-      btns[i].classList.remove("active");
-    }
-  }
-  for (var j = 0; j < panels.length; j++) {
-    if (panels[j].id === "tab-" + name) {
-      panels[j].classList.add("active");
-    } else {
-      panels[j].classList.remove("active");
-    }
-  }
+  var radio = document.getElementById("r-" + name);
+  if (radio) radio.checked = true;
   if (name === "cover") renderCover();
   if (name === "avatar") renderAvatar();
 }
 
-var tabBtns = document.querySelectorAll(".tab-btn");
-for (var t = 0; t < tabBtns.length; t++) {
-  tabBtns[t].addEventListener("click", function() {
-    switchTab(this.getAttribute("data-tab"));
+var radios = document.querySelectorAll(".tab-radio");
+for (var r = 0; r < radios.length; r++) {
+  radios[r].addEventListener("change", function() {
+    if (this.id === "r-cover") renderCover();
+    if (this.id === "r-avatar") renderAvatar();
   });
 }
 
@@ -857,7 +882,7 @@ document.getElementById("btnSaveSettings").addEventListener("click", function() 
     mail: document.getElementById("linkMail").value.trim() || defaultSettings.mail,
     tags: document.getElementById("pikabuTags").value.trim() || defaultSettings.tags
   };
-  try { window.localStorage.setItem("ms_v84_cfg", JSON.stringify(obj)); } catch (e) {}
+  try { window.localStorage.setItem("ms_v92_cfg", JSON.stringify(obj)); } catch (e) {}
   showToast("Сохранено!");
 });
 
